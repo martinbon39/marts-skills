@@ -1,0 +1,8 @@
+YOUR NAME: clarity. TASK: make the codebase extremely maintainable and readable for agents and humans; maximise reuse so bugs have one place to live.
+PHASE 1 OWNERSHIP (while others own server and components): root tooling, shared packages, web lib/, evals, test helpers, docs/ARCHITECTURE.md, root CLAUDE.md (+ AGENTS.md symlink).
+- One `check` script = typecheck (all workspaces + scripts/evals/tests) + lint (--max-warnings 0, no `any`) + unit tests + dead-code (knip, `--no-progress`). Remove proven-dead code/deps/exports in scope; ask the coordinator before deleting a whole subsystem.
+- Unify duplicated helpers; split files >300 lines into focused modules; one-line header per file.
+- CLAUDE.md: what the app is, folder map, commands (check, e2e under lock, evals), deploy, conventions, gotchas from LOG.md. ARCHITECTURE.md: module map + main data flow. Script-check that every path they cite exists.
+- Write <REPORTS>/clarity-phase2.md: exact split plans for server and components (by symbol: new file, what moves, public exports to keep for importers), duplicated logic list, dead code list, suggested order.
+PHASE 2 (the coordinator tells you when server / components are free): execute the plans, pure moves, one commit per module, full check + e2e after each. Then: settings centralised in one config module (getters for values tests change at runtime), `errorMessage(e)` instead of casts, typed request params, UI state that many events write → a PURE reducer (state + event → state, effects returned) with unit tests incl. "live session ends on the same state a reload rebuilds from the same events". knip at 0 everywhere, then add it to `check`.
+DONE: check green with knip 0, docs accurate, e2e green after every commit.

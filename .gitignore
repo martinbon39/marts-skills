@@ -1,0 +1,7 @@
+.brief-common.md
+.ambition/
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.env

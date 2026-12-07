@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tabs (Global + one per person); each view = KPI row, charts in cards, two-up grids. Charts are inline SVG drawn by JS from DATA. */
+:root{
+  color-scheme:light;
+  --bg:#f6f6f4; --surface:#fcfcfb; --fg:#0b0b0b; --fg2:#52514e; --muted:#8a8984; --line:#e6e5e0; --grid:#eeede9;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#e34948;
+  --inh:#c9c8c2; --ok:#1baf7a; --mid:#c98500; --ko:#e34948;
+  --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#121211; --surface:#1a1a19; --fg:#ffffff; --fg2:#c3c2b7; --muted:#8d8c86; --line:#2c2c2a; --grid:#262624;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+  --inh:#4a4a46; --ok:#199e70; --mid:#c98500; --ko:#e66767}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121211; --surface:#1a1a19; --fg:#ffffff; --fg2:#c3c2b7; --muted:#8d8c86; --line:#2c2c2a; --grid:#262624;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+  --inh:#4a4a46; --ok:#199e70; --mid:#c98500; --ko:#e66767}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+main{max-width:64rem;margin:0 auto;padding:2rem 1rem 3rem;display:grid;gap:1rem}
+header h1{font-size:1.5rem;font-weight:700;margin:0;letter-spacing:-.02em}
+header p{margin:.2rem 0 0;color:var(--fg2)}
+nav{display:flex;gap:.3rem;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding:.5rem 0}
+nav a{font-size:.85rem;font-weight:500;color:var(--fg2);text-decoration:none;padding:.35rem .8rem;border-radius:99px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;gap:.4rem}
+nav a i{width:.55rem;height:.55rem;border-radius:50%;display:inline-block}
+nav a[aria-current="page"]{background:var(--fg);color:var(--surface);border-color:var(--fg)}
+#view{display:grid;gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;min-width:0}
+.card h2{font-size:.95rem;font-weight:600;margin:0}
+.card .s{color:var(--muted);font-size:.8rem;margin:.1rem 0 .7rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1rem}
+.kpi b{display:block;font-family:var(--mono);font-size:1.5rem;font-weight:500;letter-spacing:-.02em;line-height:1.25}
+.kpi span{color:var(--fg2);font-size:.8rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;color:var(--fg2);font-size:.8rem}
+.legend i,.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+svg .lbl{fill:var(--fg2)}
+.wide{overflow-x:auto;margin:0 -.3rem;padding:0 .3rem}
+.wide svg{min-width:600px}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.3rem 1rem;margin:.8rem 0 0;padding:0;list-style:none;font-size:.8rem;color:var(--fg2)}
+.ms b{font-family:var(--mono);font-weight:500;color:var(--fg);margin-right:.35rem}
+.hb{display:grid;grid-template-columns:6.5rem 1fr;gap:.5rem .8rem;align-items:center}
+.hb>span{font-size:.8rem;color:var(--fg2)}
+.bar{display:flex;gap:2px;height:1.4rem}
+.bar div{height:100%;border-radius:3px;min-width:2px;position:relative}
+.bar div em{position:absolute;left:.4rem;top:50%;transform:translateY(-50%);font-style:normal;font-family:var(--mono);font-size:.7rem;color:#fff;white-space:nowrap}
+.pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem}
+.pp div b{display:block;font-family:var(--mono);font-size:1.25rem;font-weight:500}
+.pp div span{font-size:.78rem;color:var(--fg2);display:block}
+.pp div small{font-size:.72rem;color:var(--muted);display:block;margin-top:.15rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+td{padding:.45rem .3rem;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td.v{width:5.8rem;white-space:nowrap}
+.tag{font-family:var(--mono);font-size:.68rem;padding:.08rem .4rem;border-radius:4px;border:1px solid currentColor}
+.ok{color:var(--ok)} .mid{color:var(--mid)} .ko{color:var(--ko)}
+.q{list-style:none;margin:0;padding:0;font-size:.82rem}
+.q li{padding:.4rem 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem}
+.q li:first-child{border-top:0}
+.q code{font-family:var(--mono);font-size:.7rem;color:var(--muted);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chips span{font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:.1rem .55rem;color:var(--fg2)}
+.chips span b{font-family:var(--mono);font-weight:500;color:var(--muted);margin-left:.3rem;font-size:.7rem}
+.who{display:flex;align-items:center;gap:.6rem}
+.who i{width:.9rem;height:.9rem;border-radius:3px}
+.who h2{font-size:1.15rem}
+.who p{margin:0;color:var(--fg2);font-size:.85rem}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--surface);font-size:.75rem;padding:.4rem .55rem;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;max-width:17rem;line-height:1.4}
+#tip b{font-family:var(--mono);font-weight:500}
+footer{color:var(--muted);font-size:.75rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="h1"></h1><p id="meta"></p></header>
+<nav id="tabs" aria-label="Vues"></nav>
+<div id="view"></div>
+<footer id="foot"></footer>
+</main>
+<div id="tip"></div>
+<script>
+const DATA=__DATA__;
+const S=DATA.stats,X=DATA.extras;
+const PEOPLE=Object.keys(S.people).sort((a,b)=>S.people[b].commits-S.people[a].commits);
+const slot=n=>'--s'+(PEOPLE.indexOf(n)+1);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const k=n=>n>=10000?Math.round(n/1000)+' k':fmt(n);
+const pct=(a,b)=>{if(!b||!a)return '0%';const v=a/b*100;return (v<1?v.toFixed(1):Math.round(v))+'%'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/ — /g,': ').replace(/—/g,'-');
+const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const hm=d=>{const [h,m]=d.slice(11,16).split(':');return h+':'+m};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);p&&p.appendChild(e);return e};
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.opacity=0}
+function hover(node,html){node.addEventListener('mousemove',e=>showTip(e,html));node.addEventListener('mouseleave',hideTip)}
+const nice=m=>{for(const v of [5,10,20,25,50,100,200,250,500])if(m/v<=5)return v;return 1000};
+const DAYS=(()=>{const out=[],a=new Date(S.range[0].slice(0,10)+'T12:00:00Z'),b=new Date(S.range[1].slice(0,10)+'T12:00:00Z');for(let d=a;d<=b;d.setUTCDate(d.getUTCDate()+1))out.push(d.toISOString().slice(0,10));return out})();
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// stacked columns. cols=[{label,vals,tip,mark}], colors = css var per series
+function stacked(svg,cols,colors,{W,H,top=14,left=28,bottom=20,every=1}){
+  svg.innerHTML='';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const max=Math.max(1,...cols.map(c=>sum(c.vals)));
+  const step=nice(max),ymax=Math.ceil(max/step)*step,ih=H-top-bottom,iw=W-left-4,bw=iw/cols.length,base=top+ih;
+  for(let v=0;v<=ymax;v+=step){const y=base-v/ymax*ih;
+    el('line',{x1:left,x2:W,y1:y,y2:y,stroke:css(v?'--grid':'--line'),'stroke-width':1},svg);
+    el('text',{x:left-6,y:y+3,'text-anchor':'end'},svg).textContent=v}
+  cols.forEach((c,i)=>{
+    const x=left+i*bw,w=Math.max(1,bw-2);let y=base,first=true;
+    c.vals.forEach((v,j)=>{if(!v)return;const h=v/ymax*ih,gap=first?0:2;y-=h;
+      el('rect',{x:x+1,y,width:w,height:Math.max(.5,h-gap),rx:Math.min(2,w/2),fill:css(colors[j])},svg);first=false});
+    if(c.mark!=null)el('text',{x:x+bw/2,y:Math.min(y-5,base-4),'text-anchor':'middle',class:'lbl'},svg).textContent=c.mark;
+    if(i%every===0)el('text',{x:x+bw/2,y:H-6,'text-anchor':'middle'},svg).textContent=c.label;
+    hover(el('rect',{x,y:0,width:bw,height:H,fill:'transparent'},svg),c.tip);
+  });
+}
+const detail=(names,vals)=>names.map((n,j)=>vals[j]?`${n} ${vals[j]}`:'').filter(Boolean).join(' · ');
+function dailyChart(svg,names,from){
+  const ms=Object.fromEntries((X.milestones||[]).map((m,i)=>[m[0],i+1]));
+  const showMs=names.length>1;
+  stacked(svg,DAYS.filter(d=>!from||d>=from).map(d=>{const vals=names.map(n=>S.daily_by_person[n][d]||0),m=showMs?ms[d]:null;
+    return{label:dm(d),vals,mark:m,tip:`<b>${dm(d)}</b> · ${sum(vals)} commits${names.length>1&&sum(vals)?'<br>'+detail(names,vals):''}`+(m?`<br>${m}. ${esc(X.milestones[m-1][1])}`:'')}}),
+    names.map(slot),{W:960,H:names.length>1?250:200,every:Math.max(1,Math.round(DAYS.filter(d=>!from||d>=from).length/12)),top:20});
+}
+function hoursChart(svg,names){stacked(svg,[...Array(24).keys()].map(h=>{const vals=names.map(n=>S.hours_by_person[n][h]);
+  return{label:h,vals,tip:`<b>${h}:00</b> · ${sum(vals)} commits${names.length>1&&sum(vals)?'<br>'+detail(names,vals):''}`}}),names.map(slot),{W:460,H:190,every:3})}
+function wdayChart(svg,names){stacked(svg,WD.map((d,i)=>{const vals=names.map(n=>S.weekdays_by_person[n][i]);
+  return{label:d,vals,tip:`<b>${d}</b> · ${sum(vals)} commits${names.length>1?'<br>'+detail(names,vals):''}`}}),names.map(slot),{W:460,H:190})}
+function hbars(svg,rows,color){ // rows=[[label,value,tipText]]
+  svg.innerHTML='';const H=rows.length*24+4;svg.setAttribute('viewBox',`0 0 460 ${H}`);
+  const max=Math.max(1,...rows.map(r=>r[1])),L=170,BW=460-L-44;
+  rows.forEach(([l,v,t],i)=>{const y=4+i*24;
+    el('text',{x:0,y:y+11,class:'lbl'},svg).textContent=l.length>26?l.slice(0,25)+'…':l;
+    el('rect',{x:L,y,width:BW,height:14,rx:2,fill:css('--grid')},svg);
+    el('rect',{x:L,y,width:Math.max(2,v/max*BW),height:14,rx:2,fill:css(color)},svg);
+    el('text',{x:L+BW+6,y:y+11},svg).textContent=fmt(v);
+    hover(el('rect',{x:0,y:y-3,width:460,height:20,fill:'transparent'},svg),t)});
+}
+const lateKey=d=>{let h=+d.slice(11,13);if(h<5)h+=24;return h*60+ +d.slice(14,16)};
+const swatch=n=>`<i class="dot" style="background:var(${slot(n)})"></i>`;
+const legend=names=>`<div class="legend">${names.map(n=>`<span>${swatch(n)}${esc(n)}</span>`).join('')}</div>`;
+const card=(title,sub,body,cls='')=>`<section class="card ${cls}"><h2>${title}</h2>${sub!=null?`<p class="s">${sub||'&nbsp;'}</p>`:''}${body}</section>`;
+const quoteList=qs=>`<ul class="q">${qs.map(([t,h])=>`<li><span>&ldquo;${esc(t)}&rdquo;</span><code>${esc(h)}</code></li>`).join('')}</ul>`;
+const rec=(b,span,small,tipHtml)=>`<div${tipHtml?` data-tip="${esc(tipHtml)}"`:''}><b>${b}</b><span>${span}</span>${small?`<small>${esc(small)}</small>`:''}</div>`;
+
+const totalAI=sum(PEOPLE.map(n=>S.people[n].ai_cosigned)),totalNM=sum(PEOPLE.map(n=>S.people[n].non_merge));
+const alive=S.alive_code_lines||{},aliveTot=sum(Object.values(alive));
+const inh=S.inherited_commit;
+
+function viewGlobal(){
+  const longest=Math.max(...PEOPLE.map(n=>S.people[n].longest_streak)),streakWho=PEOPLE.find(n=>S.people[n].longest_streak===longest);
+  const latest=PEOPLE.map(n=>S.per_person[n].latest).sort((a,b)=>lateKey(b.date)-lateKey(a.date))[0];
+  const bd=S.busiest_days[0];
+  const night=[...Array(5).keys()].reduce((a,h)=>a+S.hours[h],0);
+  const peak=Object.entries(S.hours).sort((a,b)=>b[1]-a[1])[0];
+  const fri=Object.entries(S.weekdays).sort((a,b)=>b[1]-a[1])[0];
+  const wdName={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[fri[0]];
+  let h=card('',null,`<div class="kpis">
+    <div class="kpi"><b>${fmt(S.commits)}</b><span>commits (${S.merges} merges)</span></div>
+    <div class="kpi"><b>${S.prs_merged}</b><span>PRs merged</span></div>
+    <div class="kpi"><b>${S.active_days}/${S.span_days}</b><span>active days</span></div>
+    ${aliveTot?`<div class="kpi"><b>${k(aliveTot)}</b><span>live lines of code</span></div>`:''}
+    <div class="kpi"><b>${pct(totalAI,totalNM)}</b><span>AI co-signed commits</span></div>
+    <div class="kpi"><b>${PEOPLE.length}</b><span>contributors</span></div></div>`).replace('<h2></h2>','');
+  h+=card('Commits per day','All commits, stacked by person. Hover for details.',legend(PEOPLE)+`<div class="wide"><svg id="c-daily"></svg></div>`+((X.milestones||[]).length?`<ol class="ms">${X.milestones.map((m,i)=>`<li><b>${i+1}</b>${dm(m[0])} · ${esc(m[1])}</li>`).join('')}</ol>`:''));
+  const SH=[['Commits',[0,...PEOPLE.map(n=>S.people[n].commits)],'commits'],
+    ['Code added',[inh?inh.code_adds:0,...PEOPLE.map(n=>S.people[n].code_adds-(inh&&inh.who===n?inh.code_adds:0))],'lines of code added']];
+  if(aliveTot)SH.push(['Live code',[alive['(inherited)']||0,...PEOPLE.map(n=>alive[n]||0)],'lines in the branch (blame)']);
+  const cols=['--inh',...PEOPLE.map(slot)],nms=[X.inherited_label||'Inherited',...PEOPLE];
+  h+=card('Who did what',inh?`Share per person. Gray: ${esc(X.inherited_label||'inherited code')} (commit ${inh.hash}), counted separately.`:'Share per person.',
+    `<div class="hb">${SH.map(([t,v,u])=>{const T=sum(v);return `<span>${t}</span><div class="bar">`+v.map((x,i)=>x?`<div style="flex:${x};background:var(${cols[i]})" data-tip="<b>${esc(nms[i])}</b> · ${t.toLowerCase()}<br>${fmt(x)} ${u} (${(x/T*100).toFixed(1)}%)">${x/T>.08?`<em>${Math.round(x/T*100)}%</em>`:''}</div>`:'').join('')+'</div>'}).join('')}</div>
+    <div class="legend" style="margin-top:.7rem">${inh?`<span><i style="background:var(--inh)"></i>${esc(X.inherited_label||'Inherited')}</span>`:''}${PEOPLE.map(n=>`<span>${swatch(n)}${esc(n)}</span>`).join('')}</div>`);
+  h+=`<div class="two">${card('Hour of the day',`Peak at ${peak[0]}:00. ${night} commits between midnight and 5 am.`,`<svg id="c-hours"></svg>`)}${card('Day of the week',`${pct(fri[1],S.commits)} of commits on a ${wdName}.`,`<svg id="c-wdays"></svg>`)}</div>`;
+  h+=`<div class="two">${card('Work style','Share of each person\'s commits.',`<svg id="c-style"></svg>`+legend(PEOPLE))}
+    ${card('Records','',`<div class="pp">
+      ${rec(bd[1],'commits on '+dm(bd[0]))}
+      ${rec(hm(latest.date),'latest commit ('+dm(latest.date)+', '+esc(latest.who)+')',latest.subject)}
+      ${rec(longest+' j','longest streak ('+esc(streakWho)+')')}
+      ${S.longest_silence?rec(Math.round(S.longest_silence.hours)+' h','longest pause ('+dm(S.longest_silence.after.date)+' → '+dm(S.longest_silence.before.date)+')'):''}
+      ${(X.records||[]).map(r=>rec(esc(r[0]),esc(r[1]))).join('')}</div>`)}</div>`;
+  if((X.factcheck||[]).length||(X.quotes||[]).length)h+=`<div class="two">${(X.factcheck||[]).length?card('Fact-check of the previous page','',`<table>${X.factcheck.map(([v,t])=>`<tr><td class="v"><span class="tag ${v}">${{ko:'False',mid:'Nuanced',ok:'True'}[v]}</span></td><td>${esc(t)}</td></tr>`).join('')}</table>`):''}${(X.quotes||[]).length?card('Blooper reel','Commit subjects, verbatim.',quoteList(X.quotes)):''}</div>`;
+  return [h,()=>{
+    dailyChart(document.getElementById('c-daily'),PEOPLE);
+    hoursChart(document.getElementById('c-hours'),PEOPLE);wdayChart(document.getElementById('c-wdays'),PEOPLE);
+    const st=document.getElementById('c-style');
+    const rows=[['Co-signed by an AI',n=>[S.people[n].ai_cosigned,S.people[n].non_merge]],['Only touch STATUS/LOG',n=>[S.people[n].bookkeeping_only,S.people[n].non_merge]],['Between midnight and 6 am',n=>[S.people[n].night,S.people[n].commits]]];
+    const per=PEOPLE.length*15,H=rows.length*(per+14);st.setAttribute('viewBox',`0 0 460 ${H}`);
+    const L=170,BW=460-L-40;
+    rows.forEach(([lab,f],i)=>{const y0=6+i*(per+14);el('text',{x:0,y:y0+per/2+4,class:'lbl'},st).textContent=lab;
+      PEOPLE.forEach((n,j)=>{const [a,b]=f(n),v=b?a/b:0,y=y0+j*15;
+        el('rect',{x:L,y,width:BW,height:11,rx:2,fill:css('--grid')},st);
+        if(a)el('rect',{x:L,y,width:Math.max(2,v*BW),height:11,rx:2,fill:css(slot(n))},st);
+        el('text',{x:L+BW+6,y:y+9},st).textContent=Math.round(v*100)+'%';
+        hover(el('rect',{x:0,y:y-2,width:460,height:15,fill:'transparent'},st),`<b>${esc(n)}</b> · ${lab.toLowerCase()}<br>${a} of ${b} commits`)})});
+  }];
+}
+
+function viewPerson(n){
+  const p=S.people[n],q=S.per_person[n],x=(X.people||{})[n]||{},c=slot(n);
+  const own=p.code_adds-(inh&&inh.who===n?inh.code_adds:0);
+  const span=Math.round((new Date(p.last.slice(0,10))-new Date(p.first.slice(0,10)))/864e5)+1;
+  const fav=q.fav_hour;
+  let h=`<section class="card"><div class="who"><i style="background:var(${c})"></i><div><h2>${esc(n)}</h2><p>${esc(x.note||'')}</p></div></div></section>`;
+  h+=card('',null,`<div class="kpis">
+    <div class="kpi"><b>${fmt(p.commits)}</b><span>commits (${pct(p.commits,S.commits)} of total)</span></div>
+    <div class="kpi"><b>${k(own)}</b><span>lines of code added${inh&&inh.who===n?' (excluding the copy)':''}</span></div>
+    ${aliveTot?`<div class="kpi"><b>${k(alive[n]||0)}</b><span>live lines (${pct(alive[n]||0,aliveTot)})</span></div>`:''}
+    <div class="kpi"><b>${p.days}/${span}</b><span>active days since joining</span></div>
+    <div class="kpi"><b>${q.merges_done}</b><span>merges done</span></div>
+    <div class="kpi"><b>${pct(p.ai_cosigned,p.non_merge)}</b><span>AI co-signed</span></div></div>`).replace('<h2></h2>','');
+  const bc=q.biggest_code_commit;
+  h+=card('Records','Hover for the commit message.',`<div class="pp">
+    ${rec(hm(q.latest.date),'latest ('+dm(q.latest.date)+')',q.latest.subject,`<b>${q.latest.hash}</b><br>${esc(q.latest.subject)}`)}
+    ${rec(hm(q.earliest.date),'earliest ('+dm(q.earliest.date)+')',q.earliest.subject,`<b>${q.earliest.hash}</b><br>${esc(q.earliest.subject)}`)}
+    ${rec(q.busiest_day[1],'commits on '+dm(q.busiest_day[0])+', their busiest day')}
+    ${bc?rec(k(bc.code_adds),'lines, biggest commit ('+dm(bc.date)+')',bc.subject,`<b>${bc.hash}</b><br>${esc(bc.subject)}`):''}
+    ${rec(p.longest_streak+' j','longest streak')}
+    ${rec(fav+':00','favorite hour')}
+    ${rec({Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[q.fav_weekday],'favorite day')}
+    ${rec(p.night,'commits between midnight and 6 am')}
+    ${rec(pct(q.weekend_share,1),'of commits on weekends')}
+    ${rec(q.median_code_churn,'lines of code per commit (median)')}
+    ${rec(q.avg_subject_len,'characters per message (average)')}</div>`);
+  h+=card('Commits per day',`From ${dm(p.first)} to ${dm(p.last)}.`,`<div class="wide"><svg id="c-daily"></svg></div>`);
+  h+=`<div class="two">${card('Hour of the day','',`<svg id="c-hours"></svg>`)}${card('Day of the week','',`<svg id="c-wdays"></svg>`)}</div>`;
+  h+=`<div class="two">${card('Code areas','Code files touched, by folder.',`<svg id="c-areas"></svg>`)}${card('Top words','Most frequent in their commit messages.',`<div class="chips">${q.top_words.map(([w,c])=>`<span>${esc(w)}<b>${c}</b></span>`).join('')}</div>`)}</div>`;
+  const qs=(x.quotes||[]).slice();
+  h+=`<div class="two">${qs.length?card('Their messages','Verbatim.',quoteList(qs)):''}${card('First and last','',quoteList([[q.first.subject,dm(q.first.date)+' '+hm(q.first.date)],[q.last.subject,dm(q.last.date)+' '+hm(q.last.date)]]))}</div>`;
+  return [h,()=>{
+    dailyChart(document.getElementById('c-daily'),[n],p.first.slice(0,10));hoursChart(document.getElementById('c-hours'),[n]);wdayChart(document.getElementById('c-wdays'),[n]);
+    hbars(document.getElementById('c-areas'),q.top_areas.map(([a,v])=>[a,v,`<b>${esc(a)}</b><br>${v} files changed`]),c);
+  }];
+}
+
+const ids=['global',...PEOPLE.map(n=>n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''))];
+document.getElementById('h1').textContent=(X.title||'Recap')+' · recap';
+document.getElementById('meta').textContent=`${dm(S.range[0])} → ${dm(S.range[1])}/${S.range[1].slice(0,4)} · ${S.ref} · ${X.tz_label||'local time'}`;
+document.getElementById('foot').textContent=X.footer||`git log ${S.ref}${aliveTot?' + git blame -w':''} · identities grouped`;
+document.getElementById('tabs').innerHTML=ids.map((id,i)=>`<a href="#${id}">${i?`<i style="background:var(${slot(PEOPLE[i-1])})"></i>`+esc(PEOPLE[i-1]):'Global'}</a>`).join('');
+let after=null;
+function route(){
+  const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'global',i=ids.indexOf(id);
+  document.querySelectorAll('#tabs a').forEach((a,j)=>a.toggleAttribute('aria-current',j===i)||(j===i&&a.setAttribute('aria-current','page')));
+  document.querySelectorAll('#tabs a').forEach((a,j)=>j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const [html,fn]=i?viewPerson(PEOPLE[i-1]):viewGlobal();
+  document.getElementById('view').innerHTML=html;after=fn;fn();
+  document.querySelectorAll('#view [data-tip]').forEach(b=>hover(b,b.dataset.tip));
+}
+addEventListener('hashchange',()=>{route();scrollTo({top:0})});
+route();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>after&&after());
+new MutationObserver(()=>after&&after()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+</body>
+</html>

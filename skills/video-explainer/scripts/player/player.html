@@ -1,0 +1,21 @@
+<!--player-->
+<div class="player" id="player">
+  <div class="screen" id="screen"><div class="stage" id="stage"></div><div class="lx-cap" id="cap"></div>
+    <button class="lx-bigplay" id="bigplay" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z" fill="#1F1B16"/></svg></button>
+    <div class="lx-hud" id="hud">
+      <div class="lx-pbar" id="bar" role="slider" aria-label="Position" tabindex="0"><div class="lx-segs" id="segs"></div><i class="lx-knob" id="knob"></i><div class="lx-tip" id="tip"></div></div>
+      <div class="lx-row">
+        <button class="lx-ib" id="bplay" aria-label="Play"></button>
+        <button class="lx-ib lx-skip" id="bprev" aria-label="Previous line" title="Previous line (←)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="lx-ib lx-skip" id="bnext" aria-label="Next line" title="Next line (→)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <div class="lx-vol" id="volbox"><button class="lx-ib" id="bvol" aria-label="Mute" title="Mute (M)"></button><input id="vol" type="range" min="0" max="100" step="5" value="100" aria-label="Volume"></div>
+        <span class="lx-time" id="time">0:00 / 0:00</span>
+        <span class="lx-sp"></span>
+        <button class="lx-ib lx-txt" id="bspeed" aria-label="Speed" title="Speed (S)">1×</button>
+        <button class="lx-ib lx-txt" id="bcc" aria-pressed="false" aria-label="Captions" title="Captions (C)"><span class="lx-pill">CC</span></button>
+        <button class="lx-ib" id="bfull" aria-label="Full screen" title="Full screen (F)"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<!--/player-->

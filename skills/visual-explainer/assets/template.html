@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<!--
+  VISUAL EXPLAINER TEMPLATE — "dark analyst memo", explanatory machinery included.
+  Copy this file, fill it in.
+
+  THE STYLE: black page, monospace labels and data, muted desaturated colors, hairline
+  borders, dashed threshold lines, prose with bold takeaways. NO decorative animation,
+  NO gradients, NO glow. The design disappears behind the content.
+
+  THE MEDIUM, USED TO THE MAX: this is a document a web page can be and paper can't.
+  Sober ≠ static. The explanatory machinery shipped below (all sober-styled):
+    · .term[data-def]   — hover/tap a dotted term anywhere → its definition, in place
+    · details.math      — "show the math" fold under every modeled number
+    · details.depth     — "go deeper" fold: mechanism details, edge cases
+    · stepper           — the central mechanism walked state by state (←/→), the SVG
+                          highlights what each step touches while the caption explains
+    · tabs              — same visual, N scenarios (T=0.2 vs T=1.0, before/after…)
+    · scenario switcher — buttons that swap an assumption; every bound number and bar
+                          in the section recomputes (one JS model = numbers stay coherent)
+    · data-link hover   — hover a bar → the matching table row lights up (and back)
+  Everything works offline (no CDN, no external fonts). Every component has a LIVE
+  example: copy, adapt, delete what you don't use.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__TITLE__</title>
+<style>
+  :root{
+    --bg:#0A0A0A; --panel:#101012; --panel2:#131316;
+    --ink:#E8E6E1; --muted:#9A968E; --faint:#6B675F;
+    --border:#222226; --border-strong:#34343A;
+    /* data colors: muted, desaturated — they read as data, not decoration */
+    --green:#8FBFA1; --green-dim:#5F8A73;
+    --red:#C98B85;   --red-dim:#96625E;
+    --tan:#C2A371;   --tan-dim:#8F7850;
+    --blue:#85A8C4;  --blue-dim:#5E7E99;
+    --mono:ui-monospace,'Cascadia Code','SF Mono',Menlo,Consolas,monospace;
+    --sans:system-ui,'Segoe UI',Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       line-height:1.65;font-size:15.5px;-webkit-font-smoothing:antialiased;}
+  .doc{max-width:880px;margin:0 auto;padding:48px 28px 120px;}
+  a{color:var(--blue);text-decoration:none;} a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.86em;background:var(--panel2);border:1px solid var(--border);padding:1px 5px;color:var(--tan);}
+  strong{font-weight:650;color:#fff;}
+  p{margin:0 0 14px;max-width:72ch;}
+  .note{font-family:var(--mono);font-size:12px;color:var(--faint);line-height:1.7;}
+
+  /* ===== masthead — small, factual ===== */
+  header{margin-bottom:36px;}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:10px;}
+  h1{font-size:clamp(24px,3.6vw,34px);font-weight:700;letter-spacing:-.015em;margin:0 0 10px;line-height:1.15;}
+  .lede{font-size:16.5px;color:var(--muted);max-width:68ch;margin:0;}
+  .metaline{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;font-family:var(--mono);font-size:11.5px;color:var(--faint);}
+
+  /* ===== one-paragraph verdict ===== */
+  .verdict{border-left:2px solid var(--green);background:var(--panel);padding:16px 20px;margin:26px 0;}
+  .verdict.warn{border-left-color:var(--red);}
+  .verdict p{margin:0;font-size:15.5px;}
+
+  /* ===== sections ===== */
+  section{margin-top:54px;scroll-margin-top:24px;}
+  h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  h3{font-size:16px;font-weight:650;margin:28px 0 10px;}
+  .sec-intro{color:var(--muted);max-width:70ch;}
+
+  nav.toc{font-family:var(--mono);font-size:12.5px;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;}
+  nav.toc a{color:var(--muted);} nav.toc a:hover{color:var(--ink);text-decoration:none;}
+  nav.toc a::before{content:'§ ';color:var(--faint);}
+
+  /* ===== TERM TOOLTIPS — define jargon where it stands =====
+     <em class="term" data-def="plain-language definition">token</em>
+     Dotted underline; hover (or tap) shows the definition right there. Use on EVERY
+     technical term at least the first time it appears in each section — the reader
+     never has to scroll to the glossary mid-sentence. Keep defs ≤ 140 chars. */
+  .term{font-style:normal;border-bottom:1px dotted var(--faint);cursor:help;position:relative;}
+  .term::after{content:attr(data-def);position:absolute;left:0;bottom:calc(100% + 7px);z-index:9;
+    width:min(320px,72vw);background:#161619;border:1px solid var(--border-strong);color:var(--muted);
+    font-family:var(--mono);font-size:11.5px;font-weight:400;line-height:1.55;padding:9px 11px;
+    opacity:0;pointer-events:none;transition:opacity .12s;}
+  .term:hover::after,.term:focus::after{opacity:1;}
+
+  /* ===== stat row ===== */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--border);background:var(--border);gap:1px;margin:22px 0;}
+  .stat{background:var(--panel);padding:14px 16px;}
+  .stat .v{font-family:var(--mono);font-size:20px;font-weight:600;color:#fff;}
+  .stat .v.green{color:var(--green);} .stat .v.red{color:var(--red);} .stat .v.tan{color:var(--tan);}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;}
+
+  /* ===== PANEL — shared chrome for charts/schemas ===== */
+  .panel{border:1px solid var(--border);background:var(--panel);padding:22px 24px;margin:20px 0;}
+  .ptitle{font-size:14px;font-weight:650;margin-bottom:2px;}
+  .psub{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-bottom:18px;}
+  .pcap{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:16px;padding-top:12px;border-top:1px solid var(--border);line-height:1.7;}
+
+  /* ===== HBAR CHART — signature component =====
+     Mono label | track with muted bar | mono annotation. Dashed threshold spans rows.
+     width:NN% computed from real values; 100% = the stated scale (say it in .psub).
+     Add data-link="key" on a row AND on a table row → they highlight each other. */
+  .hbars{position:relative;padding:18px 0 6px;}
+  .hrow{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:14px;margin:13px 0;padding:2px 0;}
+  .hlabel{font-family:var(--mono);font-size:12px;color:var(--ink);text-align:right;line-height:1.35;}
+  .htrack{position:relative;height:18px;}
+  .hbar{height:100%;display:inline-block;vertical-align:top;transition:width .25s;}
+  .hbar.green{background:var(--green);} .hbar.red{background:var(--red);}
+  .hbar.tan{background:var(--tan);} .hbar.blue{background:var(--blue);}
+  .hval{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:10px;white-space:nowrap;display:inline-block;line-height:18px;}
+  .vline{position:absolute;top:0;bottom:0;border-left:1px dashed var(--faint);}
+  .vline span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;}
+  @media(max-width:640px){.hrow{grid-template-columns:1fr;gap:4px;}.hlabel{text-align:left;}}
+
+  /* ===== TABLE — mono, dense, hairline ===== */
+  .tablewrap{overflow-x:auto;border:1px solid var(--border);margin:20px 0;background:var(--panel);}
+  table{border-collapse:collapse;width:100%;min-width:560px;}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:500;
+     text-align:left;padding:12px 14px;border-bottom:1px solid var(--border-strong);}
+  td{font-family:var(--mono);font-size:12.5px;color:var(--muted);padding:13px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6;}
+  tbody tr:last-child td{border-bottom:none;}
+  td b,td .k{color:var(--ink);font-weight:650;}
+  td.good{color:var(--green);} td.bad{color:var(--red);} td.mid{color:var(--tan);}
+  td.prose{font-family:var(--sans);font-size:13px;}
+
+  /* ===== linked hover — hover either side, both light up ===== */
+  [data-link]{cursor:default;}
+  .hl, tr.hl td{background:#1A1A1E !important;}
+  .hrow.hl .hlabel{color:#fff;}
+
+  .takeaway{font-size:14.5px;margin:14px 0 0;max-width:72ch;}
+  .takeaway b{color:#fff;}
+
+  /* ===== callout / analogy ===== */
+  .callout{border:1px solid var(--border);border-left:2px solid var(--blue);background:var(--panel);padding:14px 18px;margin:18px 0;}
+  .callout .clabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;}
+  .callout.warn{border-left-color:var(--red);} .callout.warn .clabel{color:var(--red);}
+  .callout.good{border-left-color:var(--green);} .callout.good .clabel{color:var(--green);}
+  .callout p{margin:0;font-size:14px;color:var(--muted);} .callout p b{color:var(--ink);}
+  .analogy{border:1px dashed var(--border-strong);padding:16px 20px;margin:20px 0;}
+  .analogy .alabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tan);margin-bottom:6px;}
+  .analogy p{margin:0;color:var(--muted);font-size:14.5px;} .analogy p b{color:var(--ink);}
+
+  /* ===== DETAILS FOLDS — layered depth, the memo stays dense =====
+     details.math  → "Show the math": the FULL arithmetic, one operation per line,
+                     units written out, intermediate results aligned. Put one under
+                     EVERY modeled number — the skeptical reader audits, others skim.
+     details.depth → "Go deeper": the level-2 mechanism, edge cases, the
+                     honest caveats that would bloat the main flow. */
+  details{border:1px solid var(--border);background:var(--panel);margin:14px 0;}
+  details summary{cursor:pointer;list-style:none;padding:11px 16px;font-family:var(--mono);
+    font-size:12px;color:var(--muted);user-select:none;}
+  details summary::-webkit-details-marker{display:none;}
+  details summary::before{content:'▸ ';color:var(--faint);}
+  details[open] summary::before{content:'▾ ';}
+  details[open] summary{border-bottom:1px solid var(--border);color:var(--ink);}
+  details .dbody{padding:14px 18px;font-size:13.5px;color:var(--muted);}
+  details.math .dbody{font-family:var(--mono);font-size:12.5px;line-height:2;white-space:pre;overflow-x:auto;color:var(--muted);}
+  details.math .dbody b{color:var(--ink);} details.math .dbody .r{color:var(--green);}
+
+  /* ===== TABS — same visual, N scenarios ===== */
+  .tabs{margin:18px 0;}
+  .tabbar{display:flex;gap:1px;border:1px solid var(--border);background:var(--border);width:max-content;max-width:100%;}
+  .tabbar button{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--panel);
+    border:0;padding:9px 16px;cursor:pointer;}
+  .tabbar button.on{color:#fff;background:var(--panel2);box-shadow:inset 0 -2px 0 var(--blue);}
+  .tabpane{display:none;} .tabpane.on{display:block;}
+
+  /* ===== SCENARIO SWITCHER — swap one assumption, every bound number recomputes =====
+     <div class="switch" data-model="cost">…buttons data-v="key"…</div>
+     then <span data-bind="cost.field">, <span class="hbar …" data-bindw="cost.pct">
+     Values come from the single SCENARIOS JS object → prose, bars and table can never
+     disagree. Use when a conclusion depends on an assumption the reader will question
+     ("what if I have 10x the usage?") — let them flip it and watch every number move. */
+  .switch{display:flex;flex-wrap:wrap;gap:1px;border:1px solid var(--border);background:var(--border);width:max-content;max-width:100%;margin:16px 0;}
+  .switch button{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--panel);border:0;padding:9px 16px;cursor:pointer;}
+  .switch button.on{color:#0A0A0A;background:var(--green);font-weight:600;}
+  [data-bind]{font-family:var(--mono);color:var(--ink);}
+
+  /* ===== STEPPER — walk the central mechanism state by state =====
+     SVG nodes carry data-s="1,3" (steps where they're active). ←/→ moves the step:
+     active elements get .on (full opacity + tinted stroke), the rest dim; the caption
+     under the schema explains WHAT JUST HAPPENED and WHY. This is the closest HTML
+     gets to standing at a whiteboard — use it for THE mechanism of the doc. */
+  .stepbar{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+  .sbtn{font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--panel2);
+    border:1px solid var(--border-strong);width:34px;height:30px;cursor:pointer;}
+  .sbtn:hover{background:#1C1C20;} .sbtn:disabled{opacity:.3;cursor:default;}
+  .scap{flex:1;font-size:13.5px;color:var(--muted);line-height:1.5;} .scap b{color:var(--ink);}
+  .snum{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap;}
+  .stepper svg [data-s]{opacity:.22;transition:opacity .15s;}
+  .stepper svg [data-s].on{opacity:1;}
+
+  /* ===== SVG SCHEMA KIT (dark, sparse) ===== */
+  .panel svg{width:100%;height:auto;display:block;}
+  svg .nb{fill:var(--panel2);stroke:var(--border-strong);stroke-width:1;}
+  svg .nb.green{stroke:var(--green-dim);} svg .nb.red{stroke:var(--red-dim);}
+  svg .nb.tan{stroke:var(--tan-dim);} svg .nb.blue{stroke:var(--blue-dim);}
+  svg .nt{font-family:var(--mono);font-size:12.5px;font-weight:600;fill:var(--ink);}
+  svg .nt.green{fill:var(--green);} svg .nt.red{fill:var(--red);} svg .nt.tan{fill:var(--tan);}
+  svg .nd{font-family:var(--mono);font-size:10.5px;fill:var(--faint);}
+  svg .edge{stroke:var(--border-strong);stroke-width:1;fill:none;marker-end:url(#arr);}
+  svg .edge.dashed{stroke-dasharray:4 4;}
+  svg .el{font-family:var(--mono);font-size:10.5px;fill:var(--faint);}
+  svg .ann{font-family:var(--mono);font-size:11px;fill:var(--muted);}
+  svg .ann.green{fill:var(--green);} svg .ann.red{fill:var(--red);} svg .ann.tan{fill:var(--tan);}
+
+  /* ===== terminal block — ONLY for genuine terminal content ===== */
+  .term-block{font-family:var(--mono);font-size:12.5px;line-height:1.7;background:#060607;border:1px solid var(--border);
+        color:var(--muted);padding:18px 22px;overflow-x:auto;margin:18px 0;white-space:pre;}
+  .term-block .h{color:var(--green);} .term-block .d{color:var(--faint);}
+
+  /* ===== walkthrough ===== */
+  .flow{margin:20px 0;border:1px solid var(--border);background:var(--panel);}
+  .step{display:grid;grid-template-columns:46px 1fr;border-bottom:1px solid var(--border);}
+  .step:last-child{border-bottom:none;}
+  .step .n{font-family:var(--mono);font-size:13px;color:var(--faint);padding:14px 0 0 16px;}
+  .step .t{padding:13px 16px 13px 0;font-size:14px;color:var(--muted);} .step .t b{color:var(--ink);}
+  .step .meta{display:block;font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:4px;}
+
+  /* ===== glossary ===== */
+  .glossary{border:1px solid var(--border);background:var(--border);display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:18px 0;}
+  @media(max-width:640px){.glossary{grid-template-columns:1fr;}}
+  .gloss{background:var(--panel);padding:13px 16px;}
+  .gloss .gt{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+  .gloss .gd{font-size:13px;color:var(--muted);line-height:1.55;}
+
+  ul{margin:6px 0 16px;padding-left:20px;} li{margin-bottom:6px;color:var(--muted);font-size:14.5px;max-width:70ch;} li b{color:var(--ink);}
+  footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#34343A"/></marker>
+  </defs></svg>
+
+  <header>
+    <div class="kicker">__KICKER · scope · date__</div>
+    <h1>__Title — plain and factual__</h1>
+    <p class="lede">__One or two sentences: what the reader will understand by the end.__</p>
+    <div class="metaline"><span>__source/scope__</span><span>__measured vs modeled note__</span></div>
+    <nav class="toc"><a href="#s1">__section__</a><a href="#s2">__section__</a><a href="#gloss">glossary</a></nav>
+  </header>
+
+  <div class="verdict"><p><strong>__The verdict in one or two sentences__</strong> — __the
+    quantified reason. The only thing a 15-second reader takes away, so it carries the
+    numbers that matter.__</p></div>
+
+  <!-- ============ SECTION: term tooltips + stat row + hbars with threshold ============ -->
+  <section id="s1">
+    <h2>__Section heading__</h2>
+    <p class="sec-intro">__Setup in plain language. Define jargon in place:
+      the <em class="term" data-def="__plain one-liner definition shown on hover__">__term__</em>
+      does X — every technical term gets a .term the first time it appears per section.__</p>
+
+    <div class="stats">
+      <div class="stat"><div class="v green">__$2–4__</div><div class="l">__label, with unit__</div></div>
+      <div class="stat"><div class="v">__×27__</div><div class="l">__label__</div></div>
+      <div class="stat"><div class="v tan">__6–8__</div><div class="l">__label__</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">__Chart title = its takeaway__</div>
+      <div class="psub">__scale: 100% = $30/mo · dashed line = the $20 price__</div>
+      <div class="hbars">
+        <div class="vline" style="left:66.6%"><span>__threshold $20/mo__</span></div>
+        <div class="hrow" data-link="r1"><div class="hlabel">__Typical case__</div>
+          <div class="htrack"><span class="hbar green" style="width:12%"></span><span class="hval">__$2–4 · 80–90% margin__</span></div></div>
+        <div class="hrow" data-link="r2"><div class="hlabel">__Worst case__</div>
+          <div class="htrack"><span class="hbar red" style="width:95%"></span><span class="hval">__$27–30 at the cap__</span></div></div>
+      </div>
+      <div class="pcap">__Caption that explains how to read it, what the only underwater
+        case is, why it's rare/bounded — real explanatory work, not a label.__</div>
+    </div>
+    <p class="takeaway">__One sentence: <b>the bolded conclusion</b>, then the condition that would change it.__</p>
+
+    <!-- the math fold: under EVERY modeled number -->
+    <details class="math"><summary>__show the math: where the $2–4 comes from__</summary>
+      <div class="dbody">__  1 000 raws  × 1 500 chars   ≈ 1.5 M chars
+  1.5 M chars ÷ 4 chars/token ≈ 375 k tokens
+  375 k tokens × $0.15/M      = <b>$0.056 / batch</b>
+  30 batches/mo               → <span class="r">$1.7–4.2 / mo</span>   (assumption: see Methodology)__</div>
+    </details>
+  </section>
+
+  <!-- ============ SECTION: stepper (the central mechanism) ============ -->
+  <section id="s2">
+    <h2>__How it works__</h2>
+
+    <div class="panel stepper" id="mech">
+      <div class="ptitle">__Mechanism title__</div><div class="psub">__use ←/→ (or arrow keys) to walk it__</div>
+      <svg viewBox="0 0 820 150" role="img" aria-label="__mechanism__">
+        <rect class="nb" data-s="1" x="8" y="40" width="170" height="52"/>
+        <text class="nt" data-s="1" x="22" y="62">__Stage 1__</text><text class="nd" data-s="1" x="22" y="80">__detail__</text>
+        <line class="edge" data-s="2" x1="178" y1="66" x2="222" y2="66"/>
+        <rect class="nb tan" data-s="2" x="226" y="40" width="170" height="52"/>
+        <text class="nt tan" data-s="2" x="240" y="62">__Stage 2__</text>
+        <text class="ann tan" data-s="2" x="240" y="112">__⏱ real value__</text>
+        <line class="edge" data-s="3" x1="396" y1="66" x2="440" y2="66"/>
+        <rect class="nb green" data-s="3" x="444" y="40" width="170" height="52"/>
+        <text class="nt green" data-s="3" x="458" y="62">__Result__</text>
+        <text class="ann green" data-s="3" x="458" y="112">__✓ real value__</text>
+        <path class="edge dashed" data-s="4" d="M529 92 L529 132 L93 132 L93 94"/>
+        <text class="el" data-s="4" x="290" y="126">__loop ×N__</text>
+      </svg>
+      <div class="stepbar">
+        <button class="sbtn" data-dir="-1">←</button>
+        <div class="scap"></div><div class="snum"></div>
+        <button class="sbtn" data-dir="1">→</button>
+      </div>
+    </div>
+    <script>
+      /* one entry per step: caption explains WHAT HAPPENS and WHY it matters */
+      initStepper('mech', [
+        "<b>__Step 1.__</b> __what happens here, and why it's needed.__",
+        "<b>__Step 2.__</b> __what happens — with the real number repeated.__",
+        "<b>__Step 3.__</b> __the result, and what it costs.__",
+        "<b>__The loop.__</b> __why it repeats ×N, and what that implies (cost/latency).__",
+      ]);
+    </script>
+
+    <div class="analogy"><div class="alabel">__the image to keep__</div>
+      <p>__One concrete metaphor — reuse the SAME one across the whole doc.__</p></div>
+
+    <details class="depth"><summary>__go deeper: what really happens in Stage 2__</summary>
+      <div class="dbody">__The level-2 mechanism, the edge cases, the honest caveats that
+        would bloat the main flow. Real depth lives here without costing the skimmer anything.__</div>
+    </details>
+  </section>
+
+  <!-- ============ SECTION: tabs + scenario switcher + linked table ============ -->
+  <section id="s3">
+    <h2>__The numbers__</h2>
+
+    <!-- TABS: same visual, N scenarios -->
+    <div class="tabs" id="tScen">
+      <div class="tabbar">
+        <button class="on" data-tab="a">__scenario A__</button>
+        <button data-tab="b">__scenario B__</button>
+      </div>
+      <div class="tabpane on" data-pane="a"><div class="panel">__chart/content for A__</div></div>
+      <div class="tabpane" data-pane="b"><div class="panel">__chart/content for B__</div></div>
+    </div>
+
+    <!-- SCENARIO SWITCHER: flip an assumption, every bound number recomputes -->
+    <div class="switch" id="swUsage">
+      <button class="on" data-v="low">__10 users__</button>
+      <button data-v="mid">__100 users__</button>
+      <button data-v="high">__1 000 users__</button>
+    </div>
+    <p>__At this usage, monthly cost is <span data-bind="cost"></span> for
+      <span data-bind="tokens"></span>, i.e. <span data-bind="margin"></span> margin —
+      prose, bar and table below all read from the same model, so they can't disagree.__</p>
+    <div class="panel"><div class="hbars">
+      <div class="hrow"><div class="hlabel">__cost vs budget__</div>
+        <div class="htrack"><span class="hbar green" data-bindw="pct"></span><span class="hval" data-bind="cost"></span></div></div>
+    </div></div>
+    <script>
+      /* ONE source of truth per switcher — compute these values yourself, with units, in Step 1 */
+      initSwitch('swUsage', {
+        low: {cost:'__$4/mo__', tokens:'__1.2 M tokens__', margin:'__~92%__', pct:'13%'},
+        mid: {cost:'__$38/mo__', tokens:'__12 M tokens__', margin:'__~81%__', pct:'48%'},
+        high:{cost:'__$310/mo__', tokens:'__120 M tokens__', margin:'__~55%__', pct:'95%'},
+      });
+    </script>
+
+    <!-- table rows share data-link with chart rows above → hover either, both light up -->
+    <div class="tablewrap"><table>
+      <thead><tr><th>__tier__</th><th>__typical /mo__</th><th>__worst case /mo__</th><th>__reading__</th></tr></thead>
+      <tbody>
+        <tr data-link="r1"><td><b>__Typical__</b></td><td class="good">__$2–4__</td><td>__…__</td>
+            <td class="prose">__what this row means for the decision.__</td></tr>
+        <tr data-link="r2"><td><b>__Worst__</b></td><td>__…__</td><td class="bad">__$27–30__</td>
+            <td class="prose">__…__</td></tr>
+      </tbody>
+    </table></div>
+
+    <p>__Dense closing prose, arithmetic posed with units written out and <strong>the
+      conclusions in bold</strong>. This paragraph is the screenshot people share.__</p>
+
+    <div class="callout warn"><div class="clabel">__limit / risk__</div>
+      <p>__The honest counter-argument or failure mode, with its bound. <b>Bounded how.</b>__</p></div>
+  </section>
+
+  <!-- ============ walkthrough + glossary + footer ============ -->
+  <section id="s4">
+    <h2>__One real example, end to end__</h2>
+    <div class="flow">
+      <div class="step"><div class="n">01</div><div class="t"><b>__Step.__</b> __what happens__
+        <span class="meta">__⏱ real timing · $ real cost · component__</span></div></div>
+      <div class="step"><div class="n">02</div><div class="t"><b>__Step.__</b> __what happens__
+        <span class="meta">__⏱ … · $ …__</span></div></div>
+    </div>
+  </section>
+
+  <section id="gloss">
+    <h2>Glossary</h2>
+    <div class="glossary">
+      <div class="gloss"><div class="gt">__terme__</div><div class="gd">__one plain sentence__</div></div>
+      <div class="gloss"><div class="gt">__terme__</div><div class="gd">__…__</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="note">__Methodology: which numbers are measured (source) vs modeled
+      (assumption). One honest paragraph in small mono.__</p>
+  </footer>
+</div>
+
+<script>
+/* ====== explanatory machinery (keep — ~60 lines, no deps) ====== */
+
+/* stepper: data-s="1,3" on svg elements; captions array; ← → buttons + arrow keys */
+function initStepper(id, steps){
+  const root=document.getElementById(id); if(!root) return;
+  const els=root.querySelectorAll('[data-s]'), cap=root.querySelector('.scap'),
+        num=root.querySelector('.snum'), btns=root.querySelectorAll('.sbtn');
+  let i=0;
+  function show(){
+    els.forEach(e=>e.classList.toggle('on', e.dataset.s.split(',').map(Number).includes(i+1)));
+    cap.innerHTML=steps[i]; num.textContent=(i+1)+'/'+steps.length;
+    btns[0].disabled=(i===0); btns[1].disabled=(i===steps.length-1);
+  }
+  btns.forEach(b=>b.addEventListener('click',()=>{i=Math.min(Math.max(i+ +b.dataset.dir,0),steps.length-1);show();}));
+  root.tabIndex=0;
+  root.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'&&i<steps.length-1){i++;show();e.preventDefault();}
+    if(e.key==='ArrowLeft'&&i>0){i--;show();e.preventDefault();}});
+  show();
+}
+
+/* tabs */
+document.querySelectorAll('.tabs').forEach(t=>{
+  t.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>{
+    t.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+    t.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.tab));
+  }));
+});
+
+/* scenario switcher: spans with data-bind="field" + bars with data-bindw="field"
+   are scoped to the switcher's parent <section> */
+function initSwitch(id, scenarios){
+  const sw=document.getElementById(id); if(!sw) return;
+  const scope=sw.closest('section')||document;
+  function apply(key){
+    const s=scenarios[key];
+    scope.querySelectorAll('[data-bind]').forEach(e=>{if(s[e.dataset.bind]!=null)e.textContent=s[e.dataset.bind];});
+    scope.querySelectorAll('[data-bindw]').forEach(e=>{if(s[e.dataset.bindw]!=null)e.style.width=s[e.dataset.bindw];});
+    sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===key));
+  }
+  sw.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.v)));
+  apply(sw.querySelector('button.on').dataset.v);
+}
+
+/* linked hover: everything sharing data-link highlights together */
+document.querySelectorAll('[data-link]').forEach(el=>{
+  const key=el.dataset.link;
+  el.addEventListener('mouseenter',()=>document.querySelectorAll(`[data-link="${CSS.escape(key)}"]`).forEach(x=>x.classList.add('hl')));
+  el.addEventListener('mouseleave',()=>document.querySelectorAll(`[data-link="${CSS.escape(key)}"]`).forEach(x=>x.classList.remove('hl')));
+});
+</script>
+</body>
+</html>

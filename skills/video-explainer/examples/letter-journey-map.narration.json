@@ -1,0 +1,51 @@
+{
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "local_voice": "alba",
+ "lines": [
+  {
+   "id": "v01",
+   "text": "Here is the journey of a letter, from a mailbox in one city to a doorstep on the other side of the world. At each step: the name of the stage, then what it does.",
+   "spoken": "Here is the journey of a letter, from a mailbox in one city to a doorstep on the other side of the world. At each step: the name of the stage, then what it does."
+  },
+  {
+   "id": "v02",
+   "text": "Step one, the mailbox. A courier empties it twice a day, at nine in the morning and at five in the afternoon. Every letter goes into a grey sack.",
+   "spoken": "Step one, the mailbox. A courier empties it twice a day, at nine in the morning and at five in the afternoon. Every letter goes into a grey sack."
+  },
+  {
+   "id": "v03",
+   "text": "Step two, the sorting office. A machine photographs each envelope and reads the postcode. It sorts about thirty thousand letters an hour.",
+   "spoken": "Step two, the sorting office. A machine photographs each envelope and reads the postcode. It sorts about thirty thousand letters an hour."
+  },
+  {
+   "id": "v04",
+   "text": "When the machine cannot read an address, a person reads it by eye and types it in.",
+   "spoken": "When the machine cannot read an address, a person reads it by eye and types it in."
+  },
+  {
+   "id": "v05",
+   "text": "Step three, the airport. Sacks for the same country are packed into containers. One flight a day carries up to four hundred of them.",
+   "spoken": "Step three, the airport. Sacks for the same country are packed into containers. One flight a day carries up to four hundred of them."
+  },
+  {
+   "id": "v06",
+   "text": "Step four, customs. Three gates: weight, labels, and forbidden items. A letter that fails is not thrown away: it is held, and the sender is told.",
+   "spoken": "Step four, customs. Three gates: weight, labels, and forbidden items. A letter that fails is not thrown away: it is held, and the sender is told."
+  },
+  {
+   "id": "v07",
+   "text": "Step five, the local depot. Three sorts, each one narrowing the choice: first the region, then the city, then the street. After that, one carrier has the letter.",
+   "spoken": "Step five, the local depot. Three sorts, each one narrowing the choice: first the region, then the city, then the street. After that, one carrier has the letter."
+  },
+  {
+   "id": "v08",
+   "text": "Step six, the doorstep. The carrier knocks, or drops the letter in the box. In total, about five days.",
+   "spoken": "Step six, the doorstep. The carrier knocks, or drops the letter in the box. In total, about five days."
+  },
+  {
+   "id": "v09",
+   "text": "Six stages, nine handlings, five days. The numbers are illustrative, but the shape is real: every stage sorts, checks, or moves.",
+   "spoken": "Six stages, nine handlings, five days. The numbers are illustrative, but the shape is real: every stage sorts, checks, or moves."
+  }
+ ]
+}

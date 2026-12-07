@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three video styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f4;--fg:#17181c;--mut:#62666f;--line:#e2e3e6;--card:#fff;--acc:#5b5bd6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e1015;--fg:#e9ecf2;--mut:#9aa2b1;--line:#252a36;--card:#151924;--acc:#9b9bff}}
+:root[data-theme="dark"]{--bg:#0e1015;--fg:#e9ecf2;--mut:#9aa2b1;--line:#252a36;--card:#151924;--acc:#9b9bff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:720px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 26px;font-size:13px;color:var(--mut)}
+.opts button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.opts button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.opts .sep{width:1px;height:20px;background:var(--line);margin:0 6px}
+.prop{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 26px}
+.prop h2{margin:0;font-size:21px;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.prop h2 small{font-size:13px;font-weight:500;color:var(--mut)}
+.prop .pitch{color:var(--mut);margin:4px 0 14px}
+.screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;cursor:pointer;background:#000}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden}
+.e{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity}
+.ab{position:absolute}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);transition:opacity .25s}
+.play div{width:82px;height:82px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.play div::after{content:"";margin-left:7px;border-left:27px solid #111;border-top:17px solid transparent;border-bottom:17px solid transparent}
+.play.off{opacity:0;pointer-events:none}
+.prog{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:var(--fg)}
+.subs{min-height:24px;margin-top:8px;color:var(--mut);font-size:14px}
+.subs:empty{display:none}
+.pc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;font-size:14px}
+.pc div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:2px}
+@media (max-width:700px){.pc{grid-template-columns:1fr}}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
+.rules h2{margin:0 0 8px;font-size:20px}
+.rules ol{margin:0;padding-left:20px}
+.rules li{margin:4px 0}
+.reco{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:22px 0 0}
+
+/* ---------- A · pictos ---------- */
+.sa{background:#FFF4E6;font-family:Fredoka,Inter,sans-serif;color:#1F1B16}
+.a-word{font-size:62px;font-weight:700;text-align:center;letter-spacing:-.01em}
+.a-folder b{display:block;text-align:center;font-size:27px;font-weight:600;margin-top:4px}
+.a-btn{border-radius:16px;color:#fff;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.16)}
+.a-btn.ghost{background:#fff;color:#1F1B16;box-shadow:inset 0 0 0 3px #1F1B16,0 6px 0 rgba(0,0,0,.12)}
+.a-q{background:#F5A524;color:#fff;border-radius:50%;font-size:46px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.ring{border-radius:50%;border:4px solid currentColor}
+
+/* ---------- B · sorting office ---------- */
+.sb{background:linear-gradient(#13213f,#0c1529 70%);font-family:Inter,sans-serif;color:#fff}
+.b-word{font-size:50px;font-weight:700;text-align:center;letter-spacing:-.02em}
+.b-floor{background:#0a1122;border-top:3px solid #24345a}
+.b-belt{border-radius:12px;background:repeating-linear-gradient(90deg,#3d5080 0 34px,#2c3c66 34px 68px);box-shadow:0 6px 0 #1a2644}
+.b-head{background:#dfe7f5;border-radius:24px;box-shadow:inset 0 -8px 0 #b9c6de}
+.b-pole{background:#8fa0c3;border-radius:6px}
+.b-eye{border-radius:50%;border:6px solid #1b2a4a}
+.b-cab{background:#1c2947;border-radius:20px;border:3px solid #2c3d66}
+.b-drawer{background:#2d3d63;border-radius:12px;display:flex;align-items:center;gap:14px;font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden}
+.b-drawer i{width:16px;align-self:stretch;background:var(--c)}
+.b-drawer em{margin-left:auto;margin-right:16px;width:34px;height:8px;border-radius:4px;background:#5b6d96}
+.b-bub{background:#fff;color:#13213f;border-radius:24px;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+/* ---------- C · the screen ---------- */
+.sc{background:#e9ebef;font-family:Inter,sans-serif;color:#18191d}
+.c-win{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(20,24,35,.18);overflow:hidden}
+.c-top{background:#f3f4f6;border-bottom:1px solid #e3e5e9;display:flex;align-items:center;gap:7px;padding-left:16px}
+.c-top i{width:11px;height:11px;border-radius:50%;background:#d4d7dd}
+.c-top span{margin-left:16px;font-size:13px;color:#6b7080;background:#fff;border:1px solid #e3e5e9;border-radius:7px;padding:3px 12px}
+.c-side{background:#f8f8f9;border-right:1px solid #ececef;font-size:15px;color:#3b3f48}
+.c-it{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:8px}
+.c-it.on{background:#e9eaee;color:#111;font-weight:600}
+.c-it .dot{width:9px;height:9px;border-radius:3px}
+.c-lab{font-size:11px;letter-spacing:.08em;color:#8a8f9b;font-weight:600;padding:0 12px}
+.c-badge{background:#e5484d;color:#fff;font-size:12px;font-weight:700;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.c-h{font-size:27px;font-weight:700;letter-spacing:-.015em}
+.c-tabs{display:flex;gap:22px;font-size:15px;color:#6b7080;border-bottom:1px solid #ececef;width:796px;height:34px}
+.c-tabs b{color:#111;font-weight:600;box-shadow:inset 0 -2px 0 #111}
+.c-row{display:flex;align-items:center;gap:12px;height:56px;width:796px;border-bottom:1px solid #f0f1f3;font-size:15px;padding:0 10px;border-radius:8px}
+.c-row .av{width:30px;height:30px;border-radius:50%;flex:0 0 30px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.c-row .who{font-weight:600;width:110px}
+.c-row .sub{color:#4b505b;flex:1}
+.c-row .dt{color:#9aa0ab;font-size:13px}
+.c-chip{font-size:13px;font-weight:600;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 10px;white-space:nowrap}
+.c-meter{width:70px;height:6px;border-radius:3px;background:#e6e8ec;overflow:hidden}
+.c-meter b{display:block;height:100%;width:0}
+.c-toast{background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(20,24,35,.22);display:flex;align-items:center;gap:14px;padding:0 18px;font-size:16px}
+.c-toast .ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.c-toast small{display:block;color:#6b7080;font-size:14px}
+.c-card{border:1px solid #e3e5e9;border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(20,24,35,.05)}
+.c-btn{border-radius:9px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.c-word{font-size:34px;font-weight:700;text-align:center;letter-spacing:-.015em;color:#18191d}
+.c-ok{background:#18191d;color:#fff;border-radius:999px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Three ways to make the video</h1>
+<p class="lead">One story, cut three times: a letter arrives at the sorting office, the machine sorts it by itself if it is sure, otherwise it asks a person. 17 seconds each, same voice. Compare the effect, not the content. A fictional example: every name is made up.</p>
+
+<div class="opts" role="group" aria-label="Settings">
+  Voice:
+  <button data-v="voice1" aria-pressed="true">Voice 1</button>
+  <button data-v="voice2" aria-pressed="false">Voice 2</button>
+  <button data-v="" aria-pressed="false">None</button>
+  <span class="sep"></span>
+  <button id="bcc" aria-pressed="false">Captions</button>
+</div>
+
+<section class="prop" id="pA">
+  <h2>A · Pictos <small>simple shapes, bold colors, one word on screen</small></h2>
+  <p class="pitch">The classic explainer style: envelopes, folders, a gauge. It makes sense even without sound.</p>
+  <div class="screen"><div class="stage sa"></div><div class="play"><div></div></div></div>
+  <div class="prog"><b></b></div><div class="subs"></div>
+  <div class="pc"><div><b>For whom</b>Everyone, a customer, a newcomer.</div><div><b>Strength</b>Zero jargon, the idea lands in 2 seconds.</div><div><b>Limit</b>You do not see what the tool looks like.</div></div>
+</section>
+
+<section class="prop" id="pB">
+  <h2>B · The sorting office <small>a metaphor, characters</small></h2>
+  <p class="pitch">A robot sorts the post. The letter rolls on a belt, the robot scans it, the pigeonhole opens.</p>
+  <div class="screen"><div class="stage sb"></div><div class="play"><div></div></div></div>
+  <div class="prog"><b></b></div><div class="subs"></div>
+  <div class="pc"><div><b>For whom</b>A presentation, a pitch, the whole team.</div><div><b>Strength</b>It is memorable, it tells a story.</div><div><b>Limit</b>Slower to build; the metaphor has to hold for every subject.</div></div>
+</section>
+
+<section class="prop" id="pC">
+  <h2>C · The real screen <small>a sorting desk, simplified, with a cursor</small></h2>
+  <p class="pitch">It shows what you will really see: the letter appears on a route, then the Unsure card and the click.</p>
+  <div class="screen"><div class="stage sc"></div><div class="play"><div></div></div></div>
+  <div class="prog"><b></b></div><div class="subs"></div>
+  <div class="pc"><div><b>For whom</b>People who will use the tool.</div><div><b>Strength</b>You know where to click when you leave.</div><div><b>Limit</b>More detail on screen; you already need a little context.</div></div>
+</section>
+
+<div class="rules">
+  <h2>The rules, whatever the style</h2>
+  <ol>
+    <li>The voice explains, the picture shows. On screen: one word or a short phrase, never a paragraph.</li>
+    <li>One idea per shot, about 4 seconds, and only one object moving at a time.</li>
+    <li>No table names, thresholds or timers. One number per subject, only if it really speaks.</li>
+    <li>Everyday objects: an envelope, a folder, a gauge, a click.</li>
+    <li>Technical detail goes in a sheet under the video, not in the video.</li>
+  </ol>
+  <p class="reco"><b>What I would do:</b> A to explain, with C shots slipped in where you show where to click. B if the video has to work as a pitch.</p>
+</div>
+</div>
+
+<script>/*VOICES*/</script>
+<script>
+(()=>{
+const clamp=v=>Math.max(0,Math.min(1,v));
+const eo=t=>1-Math.pow(1-t,3);
+const back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const lin=t=>t;
+const P=(t,a,b,e=eo)=>e(clamp((t-a)/(b-a)));
+const io=(t,a,b,c,d)=>Math.min(P(t,a,b),1-P(t,c,d));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const qb=(p0,p1,p2,p)=>[(1-p)*(1-p)*p0[0]+2*(1-p)*p*p1[0]+p*p*p2[0],(1-p)*(1-p)*p0[1]+2*(1-p)*p*p1[1]+p*p*p2[1]];
+const along=(pts,p)=>{const n=pts.length-1,x=clamp(p)*n,i=Math.min(n-1,Math.floor(x)),q=eo(x-i);return[lerp(pts[i][0],pts[i+1][0],q),lerp(pts[i][1],pts[i+1][1],q)]};
+/* an element placed by its centre */
+function el(par,cls,w,h,html){const d=document.createElement('div');d.className='e '+(cls||'');d.style.width=w+'px';if(h)d.style.height=h+'px';if(html!=null)d.innerHTML=html;d._w=w;d._h=h||0;par.appendChild(d);return d}
+function put(e,cx,cy,s=1,o=1,r=0){e.style.transform=`translate(${cx-e._w/2}px,${cy-e._h/2}px) rotate(${r}deg) scale(${s})`;e.style.opacity=o;e.style.visibility=o<=.001?'hidden':'visible'}
+/* an interface element placed by its corner */
+function ab(par,cls,x,y,w,h,html){const d=document.createElement('div');d.className='ab '+(cls||'');d.style.left=x+'px';d.style.top=y+'px';if(w)d.style.width=w+'px';if(h)d.style.height=h+'px';if(html!=null)d.innerHTML=html;par.appendChild(d);return d}
+function tf(e,dx=0,dy=0,s=1,o=1){e.style.transform=`translate(${dx}px,${dy}px) scale(${s})`;e.style.opacity=o;e.style.visibility=o<=.001?'hidden':'visible'}
+
+const envSVG=c=>`<svg viewBox="0 0 220 150" width="100%" height="100%"><rect x="5" y="5" width="210" height="140" rx="18" fill="${c}"/><path d="M14 18 L110 88 L206 18" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const folderSVG=c=>`<svg viewBox="0 0 190 132" width="190" height="132"><path d="M8 26q0-14 14-14h46l16 16h84q14 0 14 14v76q0 14-14 14H22q-14 0-14-14z" fill="${c}"/><path d="M8 48h174v58q0 14-14 14H22q-14 0-14-14z" fill="#fff" opacity=".18"/></svg>`;
+const checkSVG=`<svg viewBox="0 0 52 52" width="100%" height="100%"><circle cx="26" cy="26" r="24" fill="#1FA35C" stroke="#fff" stroke-width="4"/><path d="M15 27l7 7 15-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const loupeSVG=`<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="48" cy="48" r="34" fill="rgba(255,255,255,.55)" stroke="#1F1B16" stroke-width="10"/><path d="M74 74l32 32" stroke="#1F1B16" stroke-width="14" stroke-linecap="round"/></svg>`;
+const gaugeSVG=`<svg viewBox="0 0 180 104" width="100%" height="100%"><path d="M14 94a76 76 0 0 1 38-66" fill="none" stroke="#E5484D" stroke-width="18" stroke-linecap="round"/><path d="M62 22a76 76 0 0 1 56 0" fill="none" stroke="#F5A524" stroke-width="18" stroke-linecap="round"/><path d="M128 28a76 76 0 0 1 38 66" fill="none" stroke="#1FA35C" stroke-width="18" stroke-linecap="round"/><g class="needle"><path d="M90 94L90 34" stroke="#1F1B16" stroke-width="9" stroke-linecap="round"/></g><circle cx="90" cy="94" r="10" fill="#1F1B16"/></svg>`;
+const cursorSVG=`<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M6 3l26 15-11 3-5 11z" fill="#111" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const bellSVG=`<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 8c-11 0-18 8-18 19v12l-6 8h48l-6-8V27c0-11-7-19-18-19z" fill="#F5A524"/><circle cx="32" cy="53" r="6" fill="#F5A524"/></svg>`;
+const personSVG=`<svg viewBox="0 0 130 210" width="100%" height="100%"><circle cx="58" cy="38" r="28" fill="#FFCFA8"/><path d="M30 30q4-26 30-24q22 2 26 22q-14-8-30-6t-26 8z" fill="#3B2A20"/><rect x="22" y="74" width="72" height="116" rx="30" fill="#7C5CF0"/><g class="arm"><path d="M84 96L118 96" stroke="#7C5CF0" stroke-width="20" stroke-linecap="round"/><circle cx="120" cy="96" r="10" fill="#FFCFA8"/></g></svg>`;
+const WORDS=['A letter','A guess','Sure? Sorted.','Unsure? You decide.','All sorted.'];
+const MT=[[.3,2.9],[3.0,7.3],[7.4,10.7],[10.8,15.0],[15.2,99]];
+function words(r,cls,w,h){return WORDS.map(m=>el(r,cls,w,h,m))}
+function wordsRender(E,t,cx,cy){E.forEach((e,i)=>{const [a,b]=MT[i];const o=io(t,a,a+.35,b-.3,b);put(e,cx,cy+(1-P(t,a,a+.4))*14,1,o)})}
+
+/* ============ A · Pictos ============ */
+function sceneA(r){
+  const W=words(r,'a-word',1280,80);
+  const F=[['Paris','#7C5CF0',360],['Tokyo','#12A594',640],['Lima','#F5A524',920]].map(([n,c,x])=>{const d=el(r,'a-folder',190,170,folderSVG(c)+`<b>${n}</b>`);const ck=el(d,'',52,52,checkSVG);return{d,ck,x}});
+  const e1=el(r,'',220,150,envSVG('#FF6B4A')),e2=el(r,'',220,150,envSVG('#3B7CF6'));
+  const lp=el(r,'',120,120,loupeSVG);
+  const g=el(r,'',180,104,gaugeSVG),nd=g.querySelector('.needle');
+  const q=el(r,'a-q',72,72,'?');
+  const b1=el(r,'a-btn',190,62,'Tokyo');b1.style.background='#12A594';
+  const b2=el(r,'a-btn ghost',150,62,'Other');
+  const cur=el(r,'',44,44,cursorSVG),ring=el(r,'ring',70,70);ring.style.color='#1F1B16';
+  return t=>{
+    wordsRender(W,t,640,96);
+    F.forEach((f,i)=>{const p=P(t,4.3+i*.15,4.8+i*.15,back);const hit=i===0?io(t,8.85,9.0,9.1,9.4):i===1?io(t,14.75,14.9,15.0,15.3):0;
+      put(f.d,f.x,560,lerp(.5,1,p)*(1+.1*hit),clamp(p*1.5));put(f.ck,150,22,P(t,i===0?9.0:14.9,(i===0?9.0:14.9)+.4,back),i<2?P(t,i===0?9.0:14.9,(i===0?9.0:14.9)+.2):0)});
+    /* letter 1: arrives, is read, goes to its folder */
+    let x=lerp(-200,640,P(t,.3,1.4,back)),y=lerp(300,262,P(t,3.2,4.2)),s=lerp(1,.85,P(t,3.2,4.2)),o=1;
+    const fl=P(t,7.7,8.95,lin);if(fl>0){[x,y]=qb([640,262],[430,120],[360,540],eo(fl));s=lerp(.85,.3,fl);o=1-P(t,8.75,8.95,lin)}
+    put(e1,x,y,s,o,lerp(-12,0,P(t,.3,1.4)));
+    put(lp,...along([[520,220],[760,300],[560,320],[720,240]],P(t,3.3,6.2,lin)),1,io(t,3.1,3.4,6.1,6.5));
+    /* the gauge: sure (green), then hesitant (orange, trembling) */
+    const gv=Math.max(io(t,4.9,5.2,9.0,9.4),io(t,11.3,11.6,13.9,14.3));
+    const a1=lerp(-80,62,P(t,5.2,6.6,back)),a2=lerp(-80,-4,P(t,11.6,12.3,back))+11*Math.sin(t*10)*io(t,12.2,12.4,13.3,13.6);
+    put(g,900,250,lerp(.7,1,gv),gv);nd.setAttribute('transform',`rotate(${t<10.5?a1:a2} 90 94)`);
+    /* letter 2: drops in, hesitates, you decide */
+    let y2=lerp(-120,272,P(t,10.9,11.6,back)),x2=640,s2=1,o2=t>10.85?1:0;
+    const f2=P(t,13.9,14.85,lin);if(f2>0){[x2,y2]=qb([640,272],[640,330],[640,545],eo(f2));s2=lerp(1,.3,f2);o2=1-P(t,14.65,14.85,lin)}
+    put(e2,x2,y2,s2,o2);
+    const qp=P(t,11.8,12.2,back);put(q,770,180,qp*(1-P(t,13.7,13.9)),clamp(qp*2)*(1-P(t,13.7,13.9)));
+    const bp=P(t,12.2,12.6,back),bo=clamp(bp*2)*(1-P(t,13.75,14.0));
+    put(b1,545,412,bp*(1-.08*io(t,13.55,13.62,13.7,13.85)),bo);put(b2,745,412,bp,bo);
+    const cp=P(t,12.5,13.4);put(cur,lerp(940,566,cp),lerp(660,428,cp),1,io(t,12.3,12.5,14.3,14.6));
+    const rp=P(t,13.6,14.1,lin);put(ring,548,414,lerp(.3,1.5,rp),rp>0?1-rp:0);
+  }
+}
+
+/* ============ B · Sorting office ============ */
+function sceneB(r){
+  ab(r,'b-floor',0,494,1280,226);
+  const belt=ab(r,'b-belt',-20,470,740,26);
+  ab(r,'b-pole',552,120,16,80);
+  const cone=el(r,'',230,210);cone.style.clipPath='polygon(44% 0,56% 0,100% 100%,0 100%)';
+  ab(r,'b-head',485,192,150,96);
+  const eye=el(r,'b-eye',58,58);
+  const cab=ab(r,'b-cab',950,140,280,446);
+  const D=[['Paris','#A78BFA'],['Tokyo','#2DD4BF'],['Lima','#FBBF24']].map(([n,c],i)=>{const d=el(r,'b-drawer',246,116,`<i></i>${n}<em></em>`);d.style.setProperty('--c',c);const ck=el(r,'',50,50,checkSVG);return{d,ck,c,y:226+i*136}});
+  const e1=el(r,'',150,100,envSVG('#FF6B4A')),e2=el(r,'',150,100,envSVG('#3B7CF6'));
+  const scan=el(r,'',170,5);scan.style.background='#7DF9FF';scan.style.boxShadow='0 0 14px #7DF9FF';
+  const bell=el(r,'',64,64,bellSVG);
+  const pers=el(r,'',130,210,personSVG),arm=pers.querySelector('.arm');
+  const bub=el(r,'b-bub',80,72,'?');
+  const W=words(r,'b-word',1280,70);
+  const col=(t)=>t>=11.9&&t<13.6?'#F5A524':(t>=7.2&&t<10.2)||(t>=13.6&&t<15.2)?'#34D399':t>=3.5&&t<7.2||t>=11.9?'#7DF9FF':'#F2F5FA';
+  return t=>{
+    belt.style.backgroundPositionX=(t*140)+'px';
+    const c=col(t);eye.style.background=c;eye.style.boxShadow=`0 0 ${c==='#F2F5FA'?0:26}px ${c}`;put(eye,560,240);
+    const cv=Math.max(io(t,3.5,3.8,6.8,7.2),io(t,11.9,12.2,13.4,13.7));
+    cone.style.background=`linear-gradient(${c}aa,${c}00)`;put(cone,560,374,1,cv*.6);
+    put(scan,560,402+30*Math.sin(t*7),1,io(t,3.8,4.0,6.6,6.9));
+    /* the pigeonholes: the sweep while the robot thinks, then the one that opens */
+    const sweep=t>=4.0&&t<6.2?Math.floor((t-4)/.32)%3:-1;
+    D.forEach((d,i)=>{const pick=(i===0&&t>=6.2&&t<9.6)||(i===1&&t>=13.6&&t<15.6);const glow=sweep===i?.7:pick?1:0;
+      d.d.style.boxShadow=glow?`0 0 0 4px ${d.c}, 0 0 30px ${d.c}`:'none';
+      const open=i===0?io(t,7.5,7.8,9.1,9.4):i===1?io(t,13.7,14.0,14.9,15.2):0;
+      put(d.d,1090-40*open,d.y);
+      const k=i===0?9.1:i===1?14.95:99;put(d.ck,1196,d.y-40,P(t,k,k+.4,back),P(t,k,k+.15))});
+    /* letter 1 */
+    let x=lerp(-120,560,P(t,.4,3.4)),y=420,s=1,o=1;
+    const f=P(t,7.8,9.0,lin);if(f>0){[x,y]=qb([560,420],[820,60],[1060,226],eo(f));s=lerp(1,.55,f);o=1-P(t,8.85,9.05,lin)}
+    put(e1,x,y,s,o);
+    /* letter 2 */
+    let x2=lerp(-120,560,P(t,10.8,12.0)),y2=420,s2=1,o2=t>10.75?1:0;
+    const f2=P(t,13.9,15.0,lin);if(f2>0){[x2,y2]=qb([560,420],[820,120],[1060,362],eo(f2));s2=lerp(1,.55,f2);o2=1-P(t,14.85,15.05,lin)}
+    put(e2,x2,y2,s2,o2);
+    put(bell,660,170,1,io(t,11.9,12.1,14.0,14.3),22*Math.sin(t*22)*io(t,12.0,12.1,12.9,13.1));
+    /* the person: appears, raises an arm toward the right pigeonhole */
+    const pp=P(t,12.2,12.7,back);put(pers,830,390,lerp(.6,1,pp),clamp(pp*2)*(1-P(t,15.6,16.0)));
+    arm.setAttribute('transform',`rotate(${lerp(70,-24,P(t,13.0,13.5,back))} 84 96)`);
+    const bp=P(t,12.5,12.9,back);put(bub,800,240,bp,clamp(bp*2)*(1-P(t,13.5,13.7)));
+    wordsRender(W,t,640,72);
+  }
+}
+
+/* ============ C · The real screen ============ */
+function sceneC(r){
+  const win=ab(r,'c-win',100,36,1080,590);
+  ab(win,'c-top',0,0,1080,38,'<i></i><i></i><i></i><span>sorting.example.com</span>');
+  const side=ab(win,'c-side',0,38,220,552);
+  const its=['Today','Routes','Letters','Unsure'].map((n,i)=>ab(side,'c-it',10,16+i*38,200,34,n));
+  ab(side,'c-lab',10,190,200,16,'ROUTES');
+  const pj=[['Paris','#7C5CF0'],['Tokyo','#12A594'],['Lima','#F5A524']].map(([n,c],i)=>ab(side,'c-it'+(i===0?' on':''),10,214+i*38,200,34,`<span class="dot" style="background:${c}"></span>${n}`));
+  const badge=ab(side,'c-badge',176,16+3*38+7,26,20,'1');
+  /* project view */
+  const v1=ab(win,'',220,38,860,552);
+  ab(v1,'c-h',32,24,600,40,'Paris');
+  ab(v1,'c-tabs',32,74,796,34,'<span>Overview</span><span>Stats</span><b>Letters</b>');
+  const rowH=(av,c,who,sub,dt)=>`<span class="av" style="background:${c}">${av}</span><span class="who">${who}</span><span class="sub">${sub}</span><span class="dt">${dt}</span>`;
+  const old=[['M','#7C5CF0','Maria','Postcard, week 2','Mon'],['A','#6b7080','Alex','Customs form','Fri'],['M','#7C5CF0','Maria','Letter v3','Thu']].map((a,i)=>ab(v1,'c-row',32,120+i*56,796,56,rowH(...a)));
+  const nw=ab(v1,'c-row',32,120,796,56,rowH('M','#7C5CF0','Maria','Postcard','just now'));
+  const chip=ab(nw,'c-chip',610,15,170,26,'<span>Paris?</span><span class="c-meter"><b></b></span>');chip.style.background='#f1f2f5';chip.style.position='absolute';
+  const mb=chip.querySelector('b');
+  const done=ab(nw,'c-chip',648,15,120,26,'✓ Sorted alone');done.style.background='#dcf5e6';done.style.color='#147a43';done.style.position='absolute';
+  /* review queue view */
+  const v2=ab(win,'',220,38,860,552);
+  ab(v2,'c-h',32,24,600,40,'Unsure');
+  const card=ab(v2,'c-card',32,92,600,176);
+  card.innerHTML=`<div style="font-weight:700;font-size:18px">Parcel slip</div><div style="color:#6b7080;font-size:14px;margin:2px 0 14px">Sam Rivera · Rue Example 12</div>
+  <div style="display:flex;align-items:center;gap:10px;font-size:15px">Goes to <b style="display:inline-flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:3px;background:#12A594;display:inline-block"></span>Tokyo</b>?<span class="c-meter"><b style="width:55%;background:#F5A524"></b></span></div>`;
+  const bOk=ab(card,'c-btn',20,122,130,38,'Sort here');bOk.style.background='#18191d';bOk.style.color='#fff';
+  const bNo=ab(card,'c-btn',162,122,140,38,'Other route');bNo.style.border='1px solid #d8dbe0';
+  const empty=ab(v2,'',32,140,600,60,'<div style="color:#8a8f9b;font-size:17px;text-align:center">Nothing unsure</div>');
+  /* outside the window */
+  const toast=(c,a,b)=>`<span class="ic" style="background:${c}">${envSVG('rgba(255,255,255,0)').replace('stroke="#fff"','stroke="#fff"')}</span><span><b>${a}</b><small>${b}</small></span>`;
+  const t1=ab(r,'c-toast',850,60,370,76,toast('#FF6B4A','Maria','Postcard'));
+  const t2=ab(r,'c-toast',850,60,370,76,toast('#3B7CF6','Sam','Parcel slip'));
+  const ok=ab(r,'c-ok',500,548,280,48,'✓ Sorted to Tokyo');
+  const cur=el(r,'',36,36,cursorSVG),ring=el(r,'ring',56,56);ring.style.color='#18191d';
+  const W=words(r,'c-word',1280,50);
+  return t=>{
+    tf(t1,lerp(420,0,P(t,.5,1.2,back))+lerp(0,-480,P(t,3.0,3.9)),lerp(0,150,P(t,3.0,3.9)),lerp(1,.7,P(t,3.0,3.9)),t<.45?0:1-P(t,3.55,3.9,lin));
+    const sh=P(t,3.4,3.9);old.forEach(o=>tf(o,0,56*sh));
+    tf(nw,0,0,1,P(t,3.7,4.1));nw.style.background=`rgba(52,211,153,${.22*io(t,7.4,7.6,8.6,9.6)})`;
+    tf(chip,0,0,1,io(t,4.2,4.5,7.3,7.5));mb.style.width=(95*P(t,4.5,6.4))+'%';mb.style.background=t<5.6?'#F5A524':'#1FA35C';
+    tf(done,0,0,lerp(.7,1,P(t,7.45,7.8,back)),P(t,7.45,7.7));
+    /* the second arrival goes to Unsure */
+    const fl=P(t,11.5,12.1);
+    tf(t2,lerp(420,0,P(t,10.8,11.4,back))+lerp(0,-580,fl),lerp(0,180,fl),lerp(1,.2,fl),t<10.75?0:1-P(t,11.9,12.1,lin));
+    const bv=P(t,12.05,12.35,back)*(1-P(t,13.95,14.2));tf(badge,0,0,bv*(1+.25*io(t,12.1,12.25,12.3,12.5)),clamp(bv*2));
+    const sw=P(t,12.75,13.05);
+    its[3].classList.toggle('on',t>=12.75);pj[0].classList.toggle('on',t<12.75);
+    tf(v1,0,0,1,1-sw);tf(v2,0,0,1,sw);
+    const cl=P(t,13.8,14.3);tf(card,-40*cl,0,1,1-cl);tf(empty,0,0,1,P(t,14.3,14.6));
+    tf(bOk,0,0,1-.06*io(t,13.55,13.62,13.7,13.85),1);
+    tf(ok,0,lerp(20,0,P(t,14.1,14.5)),1,io(t,14.1,14.4,16.4,16.8));
+    /* the cursor: to Unsure, click, to Sort here, click */
+    const m1=P(t,11.9,12.6),m2=P(t,13.05,13.5);
+    const cx=lerp(lerp(900,190,m1),405,m2),cy=lerp(lerp(560,212,m1),325,m2);
+    put(cur,cx+12,cy+12,1,io(t,11.8,12.0,14.3,14.6));
+    const r1=P(t,12.65,13.1,lin),r2=P(t,13.6,14.05,lin);const rr=r2>0?r2:r1;
+    put(ring,r2>0?405:190,r2>0?325:212,lerp(.3,1.5,rr),rr>0&&rr<1?1-rr:0);
+    wordsRender(W,t,640,668);
+  }
+}
+
+/* ============ players ============ */
+const DURATION=16.8,BEATS=[['n1',.6],['n2',3.0],['n3',7.4],['n4',10.8]];
+const VO=window.VOICES||{};let voice=VO.voice1?'voice1':'',cc=false;
+const TEXTS={n1:"A letter arrives at the sorting office.",n2:"The machine reads it, and guesses which route it takes.",n3:"If it is sure, it sorts it by itself.",n4:"If it hesitates, it asks a person. One click, and it is sorted."};
+const L=[];
+function makePlayer(id,scene){
+  const sec=document.getElementById(id),screen=sec.querySelector('.screen'),stage=sec.querySelector('.stage'),play=sec.querySelector('.play'),bar=sec.querySelector('.prog b'),subs=sec.querySelector('.subs');
+  const render=scene(stage);let t=0,on=false,snd=null;const clips={};
+  const fit=()=>stage.style.transform=`scale(${screen.clientWidth/1280})`;new ResizeObserver(fit).observe(screen);fit();
+  const beat=()=>{let b=null;for(const x of BEATS)if(t>=x[1])b=x;return b};
+  function audio(k){const v=VO[voice];if(!v||!v[k])return null;const key=voice+k;if(!clips[key]){clips[key]=new Audio(v[k].src)}return clips[key]}
+  function stop(){if(snd)snd.pause();snd=null}
+  function draw(){render(t);bar.style.width=(t/DURATION*100)+'%';const b=beat();subs.textContent=cc&&b?TEXTS[b[0]]:''}
+  function sync(){const b=beat();if(!on||!voice||!b){stop();return}const a=audio(b[0]),off=t-b[1],d=VO[voice][b[0]].d;
+    if(off>=d){if(snd===a)snd=null;return}
+    if(snd!==a){stop();snd=a;try{a.currentTime=off}catch(e){}a.play().catch(()=>{})}
+    else if(Math.abs(a.currentTime-off)>.3)a.currentTime=off}
+  const o={setPlay(p){if(p)L.forEach(x=>x!==o&&x.setPlay(false));on=p;play.classList.toggle('off',p);if(p&&t>=DURATION-.05)t=0;if(!p)stop();draw()},
+    tick(dt){if(!on)return;t=Math.min(DURATION,t+dt);draw();sync();if(t>=DURATION){o.setPlay(false)}},
+    seek(x){t=x;draw()},stop,get t(){return t},redraw:draw};
+  screen.onclick=()=>o.setPlay(!on);draw();L.push(o);return o;
+}
+makePlayer('pA',sceneA);makePlayer('pB',sceneB);makePlayer('pC',sceneC);
+let last=null;function loop(ts){const dt=last==null?0:(ts-last)/1000;last=ts;L.forEach(x=>x.tick(dt));requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.querySelectorAll('[data-v]').forEach(b=>{if(b.dataset.v&&!VO[b.dataset.v])b.style.display='none';b.setAttribute('aria-pressed',b.dataset.v===voice);
+  b.onclick=()=>{voice=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));L.forEach(x=>x.stop())}});
+const bcc=document.getElementById('bcc');bcc.onclick=()=>{cc=!cc;bcc.setAttribute('aria-pressed',cc);L.forEach(x=>x.redraw())};
+window.__L=L;window.__S={A:sceneA,B:sceneB,C:sceneC};
+})();
+</script>
+</body>
+</html>

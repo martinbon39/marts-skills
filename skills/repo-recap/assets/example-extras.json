@@ -1,0 +1,18 @@
+{
+  "title": "Acme Widgets",
+  "tz_label": "UTC",
+  "inherited_label": "Inherited from the starter template",
+  "footer": "git log origin/main + git blame -w (ts, tsx, js, css, sql, py, sh) · identities grouped",
+  "milestones": [
+    ["2026-01-12", "Project started from the starter template"],
+    ["2026-01-26", "Second contributor joins"],
+    ["2026-02-09", "First public beta"],
+    ["2026-03-02", "Database migration"]
+  ],
+  "records": [["3", "releases shipped on a Friday"]],
+  "quotes": [["fix the thing that fixed the other thing", "abc1234"]],
+  "people": {
+    "Alice": {"note": "Backend, migrations and the occasional 2 am commit.", "quotes": [["rewrite the importer, again", "def5678"]]},
+    "Bob": {"note": "Front end and design system.", "quotes": [["make the button blue(r)", "0123abc"]]}
+  }
+}

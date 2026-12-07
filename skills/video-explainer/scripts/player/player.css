@@ -1,0 +1,46 @@
+/* player:start */
+.player{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none}
+.screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;cursor:pointer;container-type:inline-size;margin:0 auto}
+.player.idle .screen{cursor:none}
+.lx-cap{position:absolute;left:50%;bottom:4.5cqw;transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;font:600 clamp(13px,2.3cqw,30px)/1.32 Inter,system-ui,sans-serif;color:#fff;background:rgba(15,13,11,.82);padding:.35em .9em;border-radius:.5em;pointer-events:none;z-index:5;transition:bottom .2s}
+.player:not(.idle) .lx-cap{bottom:calc(4.5cqw + 64px)}
+.lx-cap:empty{display:none}
+.lx-bigplay{position:absolute;left:50%;top:50%;width:clamp(56px,9cqw,96px);height:clamp(56px,9cqw,96px);margin:calc(clamp(56px,9cqw,96px)/-2) 0 0 calc(clamp(56px,9cqw,96px)/-2);border:0;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 8px 30px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:6;transition:opacity .2s,transform .2s}
+.lx-bigplay svg{width:42%;height:42%;margin-left:8%}
+.lx-bigplay:hover{transform:scale(1.06)}
+.lx-bigplay.off{opacity:0;pointer-events:none;transform:scale(.9)}
+.lx-hud{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:28px 12px 6px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;transition:opacity .25s;font:500 13px/1 Inter,system-ui,sans-serif}
+.player.idle .lx-hud{opacity:0;pointer-events:none}
+.lx-pbar{position:relative;height:18px;cursor:pointer;touch-action:none;margin:0 4px}
+.lx-segs{position:absolute;left:0;right:0;top:7px;height:4px;display:flex;gap:2px;transition:top .12s,height .12s}
+.lx-pbar:hover .lx-segs,.lx-pbar.drag .lx-segs{top:6px;height:6px}
+.lx-segs span{position:relative;height:100%;background:rgba(255,255,255,.28);border-radius:2px;overflow:hidden}
+.lx-segs span b{position:absolute;left:0;top:0;bottom:0;width:0;background:#FF6B4A}
+.lx-segs span.hov{background:rgba(255,255,255,.45)}
+.lx-knob{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#FF6B4A;box-shadow:0 0 0 3px rgba(255,107,74,.25);transform:scale(0);transition:transform .12s;pointer-events:none}
+.lx-pbar:hover .lx-knob,.lx-pbar.drag .lx-knob{transform:scale(1)}
+.lx-tip{position:absolute;bottom:24px;transform:translateX(-50%);background:rgba(15,13,11,.92);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.35;width:max-content;max-width:260px;white-space:normal;pointer-events:none;opacity:0;transition:opacity .12s}
+.lx-tip b{display:block;font-variant-numeric:tabular-nums;color:#FFB59F;margin-bottom:2px}
+.lx-pbar:hover .lx-tip,.lx-pbar.drag .lx-tip{opacity:1}
+.lx-row{display:flex;align-items:center;gap:2px;height:44px}
+.lx-ib{background:transparent;border:0;color:#fff;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:700 13px/1 Inter,system-ui,sans-serif;flex:0 0 auto}
+.lx-ib:hover{background:rgba(255,255,255,.14)}
+.lx-ib:focus-visible{outline:2px solid #FF6B4A;outline-offset:1px}
+.lx-ib svg{width:22px;height:22px}
+.lx-ib.lx-txt{width:auto;min-width:40px;padding:0 9px}
+.lx-ib.lx-txt .lx-pill{border:1.6px solid currentColor;border-radius:5px;padding:3px 5px;font-size:11px;letter-spacing:.04em}
+.lx-ib[aria-pressed="true"] .lx-pill{background:#fff;color:#111;border-color:#fff}
+.lx-vol{display:flex;align-items:center}
+.lx-vol input{width:0;opacity:0;transition:width .2s,opacity .2s;accent-color:#fff;cursor:pointer;margin:0}
+.lx-vol:hover input,.lx-vol:focus-within input{width:80px;opacity:1;margin:0 8px 0 2px}
+.lx-time{font-variant-numeric:tabular-nums;margin:0 8px;white-space:nowrap;color:#eee}
+.lx-sp{flex:1}
+@media (hover:none){.lx-vol input{display:none}}
+@media (max-width:520px){.lx-hud{padding:8px 2px 0;background:linear-gradient(transparent,rgba(0,0,0,.6))}.lx-pbar{height:14px}.lx-segs{top:5px;height:3px}.lx-knob{top:1px}.lx-row{height:34px}.lx-ib{width:34px;height:34px}.lx-ib svg{width:19px;height:19px}.lx-ib.lx-skip{display:none}.lx-time{margin:0 4px;font-size:11px}.player:not(.idle) .lx-cap{bottom:52px}.lx-cap{font-size:12px}}
+.player:fullscreen{width:100vw;height:100vh;border-radius:0;display:flex;align-items:center;justify-content:center;box-shadow:none}
+.player:-webkit-full-screen{width:100vw;height:100vh;border-radius:0;display:flex;align-items:center;justify-content:center}
+.player.pfull{position:fixed;inset:0;z-index:2147483000;border-radius:0;display:flex;align-items:center;justify-content:center}
+.player:fullscreen .screen{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9))}
+.player.pfull .screen{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9))}   /* separate rule: an old WebKit without :fullscreen would otherwise ignore it */
+.player:-webkit-full-screen .screen{width:min(100vw,calc(100vh * 16 / 9))}
+/* player:end */

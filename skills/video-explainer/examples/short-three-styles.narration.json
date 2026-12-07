@@ -1,0 +1,22 @@
+{
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "local_voice": "alba",
+ "lines": [
+  {
+   "id": "n1",
+   "text": "A letter arrives at the sorting office."
+  },
+  {
+   "id": "n2",
+   "text": "The machine reads it, and guesses which route it takes."
+  },
+  {
+   "id": "n3",
+   "text": "If it is sure, it sorts it by itself."
+  },
+  {
+   "id": "n4",
+   "text": "If it hesitates, it asks a person. One click, and it is sorted."
+  }
+ ]
+}
