@@ -86,8 +86,8 @@ Skills that call each other (`delusional` uses `ambitious`, `app-polish` uses `u
 
 ## Credits
 
-`delusional` after Lauren Tan ([@poteto](https://x.com/poteto)), *"Your prompts should feel a little delusional"*, and Theo's video on it.
-`ambitious` derived from [robonuggets/be-ambitious](https://github.com/robonuggets/be-ambitious) (MIT), after Felix Rieseberg.
+`delusional` after Lauren Tan ([@poteto](https://x.com/poteto)), *"Your prompts should feel a little delusional"*, and Theo's video on it.<br>
+`ambitious` derived from [robonuggets/be-ambitious](https://github.com/robonuggets/be-ambitious) (MIT), after Felix Rieseberg.<br>
 `device-bringup` works with [Ghidra](https://ghidra-sre.org) and optionally [REA](https://github.com/morluto/rea).<br>
 Per-skill credits are at the bottom of each `SKILL.md`.
 
