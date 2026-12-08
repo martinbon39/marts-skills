@@ -1,136 +1,96 @@
-<div align="center">
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/header-dark.svg">
+    <img alt="Mart's skills: agent skills that make Claude Code aim higher and prove its work." src=".github/header-light.svg" width="440">
+  </picture>
+</p>
 
-# Mart's skills
-
-**16 agent skills I use every day to get more out of Claude Code (and Codex, opencode, Gemini CLI).**
-Ask for the impossible, prove every step, explain anything visually, ship without breaking things.
-
-[Install](#install) · [The skills](#the-skills) · [How a skill works](#how-a-skill-works) · [Credits](#credits)
-
-</div>
-
----
-
-## Why these
-
-Most prompts ask for too little and check too little. These skills fix both. Some raise the bar (`delusional`,
-`ambitious`), some make the agent prove its work (`verify-setup`, `ship-change`, `pr-review`), some turn work into
-something a human actually reads (`visual-explainer`, `video-explainer`, `repo-recap`), and the
-rest are playbooks for big jobs that need a team of sub-agents (`app-polish`, `research-sweep`, `device-bringup`).
-
-Each one is a plain folder: a `SKILL.md` your agent reads when the task matches, plus the scripts and templates it
-needs. No server, no account, nothing phones home.
+Agent skills that make Claude Code aim higher and prove its work. Sixteen of them, used every day with Claude Code, Codex, opencode and Gemini CLI. Each is a plain folder, a `SKILL.md` plus the scripts it needs. No server, no account, nothing phones home.
 
 ## Install
-
-**All of them, in one line** (Claude Code, into `~/.claude/skills`):
 
 ```bash
 git clone https://github.com/martinbon39/marts-skills && ./marts-skills/install.sh
 ```
 
-**Only some:**
+Restart your agent. Skills load when a request matches, or by name:
+
+```
+/delusional make the test suite 10x faster
+```
+
+<details>
+<summary>More ways to install</summary>
+
+<br>
+
+Only some skills:
 
 ```bash
 ./marts-skills/install.sh delusional ambitious visual-explainer
 ```
 
-**Also for Codex / opencode** (`~/.agents/skills`): add `--agents`. The installer backs up any skill of the same name it would replace.
+Also for Codex and opencode (`~/.agents/skills`), add `--agents`. Any skill of the same name is backed up first.
 
-**With the [`skills` CLI](https://github.com/vercel-labs/skills):**
+With the [`skills` CLI](https://github.com/vercel-labs/skills):
 
 ```bash
 npx skills add martinbon39/marts-skills -g -a claude-code
 ```
 
-Then restart your agent session. Skills load on their own when your request matches their description, or call one
-by name: `/delusional make the test suite 10x faster`.
+Scripts are referenced as `~/.claude/skills/<skill>/…`. Installed elsewhere, the agent uses the skill's own folder instead.
 
-> Scripts are referenced as `~/.claude/skills/<skill>/…`. If you install somewhere else, the agent uses the skill's
-> base directory instead; nothing else changes.
+</details>
 
-## The skills
+## Skills
 
-### Aim higher
+#### Aim higher
 
-| Skill | What it does |
-|---|---|
-| [`delusional`](skills/delusional) | Rewrites your prompt into the version that sounds impossible (×100, delete half the code, kill the whole class of bug), builds a bench for the exact complaint, explores without restraint on a throwaway branch, hands over to another model when one gives up, then distills the proof into a small mergeable diff. |
-| [`ambitious`](skills/ambitious) | Turns "make it the best possible" into a scoreboard of hard, checkable criteria and raises the bar round after round until an outside check says stop. Built to run under `/goal`. |
+- [**delusional**](skills/delusional)&ensp;Rewrites your prompt into the version that sounds impossible, measures it, explores freely, then distills a small mergeable diff.
+- [**ambitious**](skills/ambitious)&ensp;Turns "make it the best possible" into a scoreboard of hard criteria and raises the bar until an outside check says stop.
 
-### Explain and present
+#### Explain
 
-| Skill | What it does |
-|---|---|
-| [`visual-explainer`](skills/visual-explainer) | Turns any topic into a polished, dark, self-contained HTML explainer: real charts with thresholds, dense tables, steppers, analogies, a glossary. |
-| [`video-explainer`](skills/video-explainer) | Builds a narrated motion-design explainer as one HTML page with its own player. Captions-only works out of the box; voice-over via ElevenLabs, any TTS, or a local model. |
-| [`repo-recap`](skills/repo-recap) | Turns a git history into a chart-first recap dashboard to share with the team: a global tab and one tab per contributor, every number fact-checked. |
+- [**visual-explainer**](skills/visual-explainer)&ensp;Any topic as a polished, self-contained HTML page: real charts, dense tables, steppers, a glossary.
+- [**video-explainer**](skills/video-explainer)&ensp;A narrated motion-design explainer in one HTML page. Captions work out of the box; voice is optional.
+- [**repo-recap**](skills/repo-recap)&ensp;A git history as a chart-first dashboard, one tab per contributor, every number fact-checked.
 
-### Ship without breaking things
+#### Ship without breaking things
 
-| Skill | What it does |
-|---|---|
-| [`ship-change`](skills/ship-change) | Spec → plan → implement → independent verification → simplify → PR → log, for any nontrivial change. |
-| [`verify-setup`](skills/verify-setup) | Gives a repo a way to prove a change works: a `verify.sh` CLI, a feature map, a local start, evidence files. |
-| [`pr-review`](skills/pr-review) | Fresh-context review of a diff or PR: correctness first, then duplicated abstractions and defensive-fallback creep, ending in a verdict. |
-| [`gardener`](skills/gardener) | Turns a recurring agent mistake into a check that fails (forbidden patterns with ratchets, workaround comments, import boundaries), then sweeps the repo for what slipped through. Zero dependencies. |
-| [`state-keeping`](skills/state-keeping) | A `STATUS.md` + append-only `LOG.md` at the repo root so any agent or human can resume the work. |
+- [**ship-change**](skills/ship-change)&ensp;Spec, plan, implement, independent verification, simplify, PR, log.
+- [**verify-setup**](skills/verify-setup)&ensp;Gives a repo a way to prove a change works: a `verify.sh`, a feature map, evidence files.
+- [**pr-review**](skills/pr-review)&ensp;A fresh-context review of a diff: correctness first, then duplicated abstractions and fallback creep.
+- [**gardener**](skills/gardener)&ensp;Turns a recurring agent mistake into a check that fails, then sweeps for what slipped through.
+- [**state-keeping**](skills/state-keeping)&ensp;A `STATUS.md` and an append-only `LOG.md` so anyone can resume the work.
 
-### Work with a team of agents
+#### Work with a team of agents
 
-| Skill | What it does |
-|---|---|
-| [`agent-handoff`](skills/agent-handoff) | Writes a self-contained brief another agent (or a person) can run end-to-end without your conversation. |
-| [`research-sweep`](skills/research-sweep) | Splits a research question, fans out parallel sub-agents with exclusive briefs, and synthesizes with dated sources. |
-| [`app-polish`](skills/app-polish) | Coordinator playbook that takes a whole web app to "as good as it gets": modular code, a real design system, responsive verified on real engines, first-party telemetry, independent reviews. |
-| [`usage-tracker`](skills/usage-tracker) | Adds a first-party, server-stamped click tracker to a web app, plus the report of what people press and never press. |
+- [**agent-handoff**](skills/agent-handoff)&ensp;A self-contained brief another agent, or a person, can run without your conversation.
+- [**research-sweep**](skills/research-sweep)&ensp;Splits a question across parallel readers and synthesizes with dated sources.
+- [**app-polish**](skills/app-polish)&ensp;Takes a whole web app to "as good as it gets": modular code, a design system, responsive on real engines.
+- [**usage-tracker**](skills/usage-tracker)&ensp;A first-party click tracker, plus the report of what people press and never press.
 
-### Deep end (experimental)
+#### Deep end <sub>experimental</sub>
 
-| Skill | What it does |
-|---|---|
-| [`device-bringup`](skills/device-bringup) | Reverse-engineers the firmware of a device **you own** and maps every subsystem toward running your own OS, with parallel workers and independent verification. |
-| [`weight-surgery`](skills/weight-surgery) | Removes a behavioral defect from an open-weights model by editing its weights directly, after proving the cause. Research-grade. |
+- [**device-bringup**](skills/device-bringup)&ensp;Maps the firmware of a device **you own**, subsystem by subsystem, toward running your own OS.
+- [**weight-surgery**](skills/weight-surgery)&ensp;Removes a proven behavioral defect from an open-weights model by editing its weights. Research-grade.
 
-## How a skill works
+## Principles
 
-```
-skills/delusional/
-└── SKILL.md        ← frontmatter (name + when to use it) and the procedure
-skills/ambitious/
-├── SKILL.md
-└── scripts/bar.py  ← deterministic parts live in scripts, not in the prompt
-```
+**Evidence over claims.** Done means a test, a measurement or a screenshot says so.<br>
+**The maker never grades its own work.** Something with no stake in it verifies.<br>
+**Every loop has a stop.** A cap, and a halt after two rounds without progress.<br>
+**Ambition never raises permissions.** Deploys, pushes, sends and deletes still need you.
 
-The agent only reads the frontmatter until a request matches; then it loads the whole `SKILL.md` and follows it.
-Skills that call each other (`delusional` uses `ambitious`'s scoreboard, `app-polish` uses `usage-tracker`) are all
-in this repo, so install them together.
-
-A few principles run through all of them:
-
-- **Evidence over claims.** "Done" means a test, a measurement, a screenshot or a fresh reviewer said so, pasted in
-  the conversation.
-- **The maker never grades its own work.** Verification is done by something with no stake in it.
-- **Every loop has a stop.** A cap, and a rule that stops after two rounds without measurable progress.
-- **Ambition never raises permissions.** Deploys, pushes, sends and deletes still need you.
-
-## Requirements
-
-Most skills need nothing but the agent. Some use `git`, `python3`, `node`, Playwright, or `gh`; each `SKILL.md`
-says what it needs, and anything paid (like a TTS API key) is optional.
-
-## Contributing
-
-Issues and PRs welcome, especially "I ran this skill and it did X instead of Y" with the transcript excerpt.
+Skills that call each other (`delusional` uses `ambitious`, `app-polish` uses `usage-tracker`) all live here, so install them together. Most need nothing but the agent; some use `git`, `python3`, `node`, Playwright or `gh`, and each `SKILL.md` says which.
 
 ## Credits
 
-- `delusional`: after Lauren Tan ([@poteto](https://x.com/poteto)), *"Your prompts should feel a little delusional"*, and Theo's video on it.
-- `ambitious`: derived from [robonuggets/be-ambitious](https://github.com/robonuggets/be-ambitious) (MIT), after Felix Rieseberg.
-- `device-bringup`: works with [Ghidra](https://ghidra-sre.org) and optionally [REA](https://github.com/morluto/rea).
-
+`delusional` after Lauren Tan ([@poteto](https://x.com/poteto)), *"Your prompts should feel a little delusional"*, and Theo's video on it.
+`ambitious` derived from [robonuggets/be-ambitious](https://github.com/robonuggets/be-ambitious) (MIT), after Felix Rieseberg.
+`device-bringup` works with [Ghidra](https://ghidra-sre.org) and optionally [REA](https://github.com/morluto/rea).<br>
 Per-skill credits are at the bottom of each `SKILL.md`.
 
-## License
+Issues and PRs welcome, especially "I ran this skill and it did X instead of Y".
 
-[MIT](LICENSE). Derived third-party code keeps its notice in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+<sub>[MIT](LICENSE) · third-party notices in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)</sub>
